@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorkSphere AI — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0D5C46;
+    --primary-light: #E6F4F0;
+    --primary-mid: #1D9E75;
+    --accent: #F59E0B;
+    --danger: #EF4444;
+    --blue: #3B82F6;
+    --purple: #8B5CF6;
+    --sidebar-w: 230px;
+    --topbar-h: 60px;
+    --bg: #F4F6F8;
+    --card: #FFFFFF;
+    --border: #E5E7EB;
+    --text: #111827;
+    --muted: #6B7280;
+    --light: #9CA3AF;
+    --locked: #D1D5DB;
+    --locked-text: #9CA3AF;
+    --font: 'DM Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); font-size: 13px; overflow: hidden; height: 100vh; display: flex; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--card);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+  .sb-brand {
+    padding: 16px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sb-logo {
+    width: 34px; height: 34px;
+    background: var(--primary);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 16px; font-weight: 600; flex-shrink: 0;
+  }
+  .sb-brand-name { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.2; }
+  .sb-brand-sub { font-size: 10px; color: var(--muted); }
+
+  .sb-search {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sb-search input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 10px 7px 30px;
+    font-size: 12px;
+    color: var(--text);
+    font-family: var(--font);
+    outline: none;
+  }
+  .sb-search { position: relative; }
+  .sb-search .s-ico {
+    position: absolute;
+    left: 22px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--light);
+    font-size: 13px;
+  }
+
+  .sb-nav { flex: 1; overflow-y: auto; padding: 8px 8px; }
+  .sb-nav::-webkit-scrollbar { width: 3px; }
+  .sb-nav::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .nav-section-label {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: var(--light);
+    padding: 8px 8px 5px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.12s;
+    margin-bottom: 1px;
+    position: relative;
+    text-decoration: none;
+    color: var(--muted);
+  }
+  .nav-item:hover { background: var(--bg); }
+  .nav-item.active {
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+  .nav-item.active .nav-icon { color: var(--primary); }
+  .nav-item.active .nav-label { color: var(--primary); font-weight: 600; }
+
+  /* LOCKED state — visible but not accessible */
+  .nav-item.locked {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+  .nav-item.locked:hover { background: transparent; }
+  .lock-icon {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--locked-text);
+  }
+
+  .nav-icon { font-size: 15px; width: 17px; flex-shrink: 0; }
+  .nav-label { font-size: 12px; font-weight: 500; flex: 1; }
+  .nav-badge {
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 20px;
+    font-weight: 600;
+    margin-left: auto;
+  }
+  .badge-blue { background: #DBEAFE; color: #1D4ED8; }
+  .badge-green { background: #DCFCE7; color: #166534; }
+  .badge-amber { background: #FEF3C7; color: #92400E; }
+
+  .sb-footer {
+    border-top: 1px solid var(--border);
+    padding: 8px;
+  }
+  .user-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .user-row:hover { background: var(--bg); }
+  .avatar {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: #DBEAFE;
+    color: #1D4ED8;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .user-name { font-size: 11px; font-weight: 600; color: var(--text); }
+  .user-role { font-size: 10px; color: var(--muted); }
+
+  /* ── MAIN ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    min-width: 0;
+  }
+  .topbar {
+    height: var(--topbar-h);
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 22px;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .tb-greeting h1 { font-size: 17px; font-weight: 600; color: var(--text); }
+  .tb-greeting p { font-size: 11px; color: var(--muted); }
+  .tb-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .tb-icon-btn {
+    width: 34px; height: 34px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 14px; color: var(--muted);
+  }
+  .tb-icon-btn:hover { background: var(--primary-light); color: var(--primary); }
+  .settings-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 12px; font-weight: 500; color: var(--text);
+    cursor: pointer;
+  }
+  .settings-btn:hover { background: var(--bg); }
+
+  /* ── CONTENT ── */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 22px;
+  }
+  .content::-webkit-scrollbar { width: 5px; }
+  .content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── PAGE SECTIONS ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── KPI ROW ── */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--primary);
+    border-radius: 10px 10px 0 0;
+  }
+  .kpi-card:nth-child(2)::before { background: var(--blue); }
+  .kpi-card:nth-child(3)::before { background: var(--accent); }
+  .kpi-card:nth-child(4)::before { background: var(--purple); }
+  .kpi-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .kpi-value { font-size: 24px; font-weight: 700; color: var(--text); line-height: 1; margin-bottom: 5px; }
+  .kpi-delta { font-size: 11px; display: flex; align-items: center; gap: 3px; }
+  .kpi-delta.up { color: #16A34A; }
+  .kpi-delta.down { color: var(--danger); }
+  .kpi-delta.warn { color: var(--accent); }
+
+  /* ── AI BAR ── */
+  .ai-bar {
+    background: var(--card);
+    border: 1.5px solid var(--primary-mid);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .ai-dot {
+    width: 9px; height: 9px;
+    background: var(--primary-mid);
+    border-radius: 50%;
+    flex-shrink: 0;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .ai-bar-text { flex: 1; font-size: 12px; color: var(--muted); }
+  .ai-bar-text strong { color: var(--text); }
+  .ai-send-btn {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font);
+    white-space: nowrap;
+  }
+  .ai-send-btn:hover { background: #0a4a37; }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .card-badge {
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+  .cb-live { background: #FEF3C7; color: #92400E; }
+  .cb-ai { background: #DCFCE7; color: #166534; }
+  .cb-kpi { background: #DBEAFE; color: #1D4ED8; }
+
+  /* ── CHART BARS ── */
+  .chart-wrap {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 110px;
+    padding-bottom: 2px;
+  }
+  .chart-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .chart-bars-inner { display: flex; gap: 3px; align-items: flex-end; }
+  .bar-r { background: var(--primary); border-radius: 3px 3px 0 0; width: 11px; }
+  .bar-e { background: var(--accent); border-radius: 3px 3px 0 0; width: 9px; }
+  .chart-lbl { font-size: 9px; color: var(--light); margin-top: 5px; }
+  .chart-legend {
+    display: flex;
+    gap: 14px;
+    margin-top: 10px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+  .legend-dot { width: 9px; height: 9px; border-radius: 2px; }
+
+  /* ── KPI PROGRESS ── */
+  .kpi-prog-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 9px;
+  }
+  .kpi-prog-lbl { font-size: 11px; color: var(--muted); width: 58px; flex-shrink: 0; }
+  .kpi-prog-track {
+    flex: 1;
+    height: 5px;
+    background: var(--bg);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .kpi-prog-fill { height: 100%; border-radius: 3px; }
+  .kpi-prog-val { font-size: 11px; font-weight: 600; color: var(--text); width: 34px; text-align: right; }
+
+  /* ── MODULE CARDS ── */
+  .mod-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    cursor: pointer;
+    transition: box-shadow 0.15s, border-color 0.15s, transform 0.15s;
+  }
+  .mod-card:hover {
+    border-color: var(--primary-mid);
+    box-shadow: 0 4px 16px rgba(13,92,70,0.10);
+    transform: translateY(-1px);
+  }
+  .mod-icon-wrap {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+  .mod-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .mod-desc { font-size: 11px; color: var(--muted); line-height: 1.5; margin-bottom: 10px; }
+  .mod-tag {
+    display: inline-block;
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+
+  /* Locked module card */
+  .mod-card.locked {
+    opacity: 0.55;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  /* ── AI LOG TABLE ── */
+  .log-table { width: 100%; border-collapse: collapse; }
+  .log-table th {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--light);
+    padding: 4px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .log-table td {
+    font-size: 11px;
+    color: var(--text);
+    padding: 7px 8px;
+    border-bottom: 1px solid #F9FAFB;
+  }
+  .status-dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    margin-right: 4px;
+  }
+
+  /* ── ACCESS DENIED BANNER ── */
+  .access-denied {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 300px;
+    gap: 12px;
+    color: var(--muted);
+  }
+  .access-denied .lock-big { font-size: 48px; opacity: 0.3; }
+  .access-denied h3 { font-size: 16px; color: var(--text); }
+  .access-denied p { font-size: 12px; max-width: 280px; text-align: center; line-height: 1.6; }
+
+  /* ── HR PAGE ── */
+  .page-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .page-header-icon {
+    width: 38px; height: 38px;
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .page-header h2 { font-size: 18px; font-weight: 600; color: var(--text); }
+  .page-header p { font-size: 11px; color: var(--muted); }
+
+  .hr-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--bg);
+    border-radius: 9px;
+    padding: 4px;
+    margin-bottom: 18px;
+    border: 1px solid var(--border);
+    width: fit-content;
+  }
+  .hr-tab {
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .hr-tab.active {
+    background: var(--card);
+    color: var(--primary);
+    font-weight: 600;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .hr-tab:hover:not(.active) { color: var(--text); }
+
+  /* HR sub-pages */
+  .hr-page { display: none; }
+  .hr-page.active { display: block; }
+
+  /* Resume compare */
+  .resume-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .resume-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .resume-card.winner { border-color: var(--primary-mid); border-width: 2px; }
+  .resume-top { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+  .resume-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; flex-shrink: 0;
+  }
+  .resume-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .resume-role { font-size: 10px; color: var(--muted); }
+  .score-bar-wrap { margin: 8px 0; }
+  .score-label { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-bottom: 3px; }
+  .score-track { height: 4px; background: var(--bg); border-radius: 2px; overflow: hidden; }
+  .score-fill { height: 100%; border-radius: 2px; }
+  .resume-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .skill-tag {
+    font-size: 9px;
+    padding: 2px 7px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--muted);
+  }
+  .ai-verdict {
+    background: var(--primary-light);
+    border: 1px solid #A7F3D0;
+    border-radius: 7px;
+    padding: 10px 14px;
+    font-size: 11px;
+    color: var(--primary);
+    line-height: 1.6;
+    margin-top: 12px;
+  }
+
+  /* JD Section */
+  .jd-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
+  .jd-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .jd-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #F9FAFB;
+  }
+  .jd-row:last-child { border-bottom: none; }
+  .jd-num {
+    width: 22px; height: 22px;
+    background: var(--primary-light);
+    color: var(--primary);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .jd-title { font-size: 12px; font-weight: 600; color: var(--text); }
+  .jd-meta { font-size: 11px; color: var(--muted); }
+  .jd-status {
+    margin-left: auto;
+    font-size: 9px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .js-open { background: #DCFCE7; color: #166534; }
+  .js-draft { background: #F3F4F6; color: #6B7280; }
+  .js-closed { background: #FEE2E2; color: #991B1B; }
+
+  /* Shortlist */
+  .shortlist-table { width: 100%; border-collapse: collapse; }
+  .shortlist-table th {
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.4px; color: var(--light);
+    padding: 6px 10px; text-align: left;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .shortlist-table td {
+    font-size: 12px; color: var(--text);
+    padding: 10px 10px;
+    border-bottom: 1px solid #F9FAFB;
+    vertical-align: middle;
+  }
+  .shortlist-table tr:hover td { background: #FAFAFA; }
+  .candidate-name { font-weight: 600; }
+  .candidate-role { font-size: 10px; color: var(--muted); }
+  .fit-score {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .fit-score.high { color: #16A34A; }
+  .fit-score.mid { color: var(--accent); }
+  .action-btn {
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    font-family: var(--font);
+  }
+  .btn-schedule { background: var(--primary-light); color: var(--primary); }
+  .btn-reject { background: #FEE2E2; color: #991B1B; }
+
+  /* Interview Schedule */
+  .interview-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 14px; }
+  .interview-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .int-date-box {
+    background: var(--primary);
+    color: #fff;
+    border-radius: 8px;
+    padding: 8px 10px;
+    text-align: center;
+    flex-shrink: 0;
+    min-width: 46px;
+  }
+  .int-day { font-size: 18px; font-weight: 700; line-height: 1; }
+  .int-mon { font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.85; }
+  .int-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .int-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .int-time { font-size: 11px; color: var(--primary); font-weight: 500; margin-top: 4px; }
+  .int-badge {
+    margin-left: auto;
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .ib-confirmed { background: #DCFCE7; color: #166534; }
+  .ib-pending { background: #FEF3C7; color: #92400E; }
+  .ib-done { background: #F3F4F6; color: #6B7280; }
+
+  /* ── SECTION TITLE ── */
+  .section-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+
+  /* ── ROLE BANNER ── */
+  .role-banner {
+    background: #FEF3C7;
+    border: 1px solid #FDE68A;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 11px;
+    color: #92400E;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ SIDEBAR ══════════════════ -->
+<div class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">W</div>
+    <div>
+      <div class="sb-brand-name">WorkSphere</div>
+      <div class="sb-brand-sub">v1.0 · Python + HTML</div>
+    </div>
+  </div>
+
+  <div class="sb-search">
+    <span class="s-ico">🔍</span>
+    <input type="text" placeholder="Search modules…">
+  </div>
+
+  <div class="sb-nav">
+    <div class="nav-section-label">Main</div>
+
+    <div class="nav-item active" onclick="showPage('dashboard')">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Dashboard</span>
+    </div>
+
+    <div class="nav-item" onclick="location.href='hr_module.html'">
+      <span class="nav-icon">👥</span>
+      <span class="nav-label">HR</span>
+      <span class="nav-badge badge-blue">3</span>
+    </div>
+
+    <div class="nav-item" onclick="location.href='finance_module.html'">
+      <span class="nav-icon">💰</span>
+      <span class="nav-label">Finance</span>
+    </div>
+
+    <!-- LOCKED for this user role -->
+    <div class="nav-item locked" title="Access restricted — contact Admin">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">Sales Report</span>
+      <span class="lock-icon">🔒</span>
+    </div>
+
+    <div class="nav-item" onclick="showPage('training')">
+      <span class="nav-icon">🎓</span>
+      <span class="nav-label">Training</span>
+      <span class="nav-badge badge-amber">5</span>
+    </div>
+
+    <div class="nav-item locked" title="Access restricted — contact Admin">
+      <span class="nav-icon">🪪</span>
+      <span class="nav-label">Emp Details</span>
+      <span class="lock-icon">🔒</span>
+    </div>
+
+    <div class="nav-item" onclick="location.href='asset_module.html'">
+      <span class="nav-icon">🏭</span>
+      <span class="nav-label">Asset Details</span>
+    </div>
+
+    <div class="nav-item locked" title="Access restricted — contact Admin">
+      <span class="nav-icon">📈</span>
+      <span class="nav-label">Sales Analysis</span>
+      <span class="lock-icon">🔒</span>
+    </div>
+
+    <div class="nav-section-label" style="margin-top:6px">Operations</div>
+
+    <div class="nav-item" onclick="showPage('transit')">
+      <span class="nav-icon">🚌</span>
+      <span class="nav-label">Transit</span>
+    </div>
+
+    <div class="nav-item" onclick="showPage('wms')">
+      <span class="nav-icon">📦</span>
+      <span class="nav-label">WMS</span>
+    </div>
+
+    <div class="nav-item locked" title="Access restricted — contact Admin">
+      <span class="nav-icon">🚚</span>
+      <span class="nav-label">Logistics</span>
+      <span class="lock-icon">🔒</span>
+    </div>
+
+    <div class="nav-section-label" style="margin-top:6px">AI Tools</div>
+
+    <div class="nav-item" onclick="showPage('excel-ai')">
+      <span class="nav-icon">📋</span>
+      <span class="nav-label">Excel AI</span>
+    </div>
+
+    <div class="nav-item" onclick="location.href='hr_module.html'">
+      <span class="nav-icon">🧠</span>
+      <span class="nav-label">Resume Compare</span>
+    </div>
+
+    <div class="nav-item locked" title="Access restricted — contact Admin">
+      <span class="nav-icon">💬</span>
+      <span class="nav-label">Ask AI</span>
+      <span class="lock-icon">🔒</span>
+    </div>
+
+  </div>
+
+  <div class="sb-footer">
+    <div class="nav-item" onclick="showPage('settings')">
+      <span class="nav-icon">⚙️</span>
+      <span class="nav-label">Settings</span>
+    </div>
+    <div class="user-row">
+      <div class="avatar">SS</div>
+      <div>
+        <div class="user-name">Saurabh Saraswat</div>
+        <div class="user-role">Admin</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ MAIN ══════════════════ -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-greeting">
+      <h1 id="top-title">Good morning, Saurabh</h1>
+      <p id="top-sub">Thursday, 28 May 2026 · All systems operational</p>
+    </div>
+    <div class="tb-right">
+      <div class="tb-icon-btn" title="Notifications">🔔</div>
+      <div class="tb-icon-btn" title="Refresh">🔄</div>
+      <div class="settings-btn" onclick="showPage('settings')">⚙️ Settings &amp; Logout</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ══ PAGE: DASHBOARD ══ -->
+    <div class="page active" id="page-dashboard">
+
+      <div class="role-banner">
+        🔒 <strong>Role: Admin</strong> — You have access to all unlocked modules. Locked modules (🔒) are visible but restricted for other users.
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-label">Total employees</div>
+          <div class="kpi-value">248</div>
+          <div class="kpi-delta up">▲ +4 this month</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Sales revenue</div>
+          <div class="kpi-value">₹84L</div>
+          <div class="kpi-delta up">▲ +14% vs last</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">KPI targets met</div>
+          <div class="kpi-value">7/10</div>
+          <div class="kpi-delta warn">⚠ 3 behind target</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Training done</div>
+          <div class="kpi-value">84%</div>
+          <div class="kpi-delta up">▲ +6% this week</div>
+        </div>
+      </div>
+
+      <div class="ai-bar">
+        <div class="ai-dot"></div>
+        <div class="ai-bar-text">
+          <strong>Ask AI anything</strong> — "Summarise this month's sales", "Which dept is overspending?", "Compare top resumes for React role"…
+        </div>
+        <button class="ai-send-btn">Ask AI ↗</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Revenue vs Expenses — 6 months</span>
+            <span class="card-badge cb-live">● Live</span>
+          </div>
+          <div class="chart-wrap" id="main-chart"></div>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--primary)"></div> Revenue</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div> Expenses</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Dept KPI Progress</span>
+            <span class="card-badge cb-kpi">KPI</span>
+          </div>
+          <div id="kpi-progress"></div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="mod-card" onclick="location.href='hr_module.html'">
+          <div class="mod-icon-wrap" style="background:#E6F4F0">👥</div>
+          <div class="mod-title">HR</div>
+          <div class="mod-desc">Resume compare, headcount, recruitment</div>
+          <span class="mod-tag" style="background:#DCFCE7;color:#166534">AI powered</span>
+        </div>
+        <div class="mod-card" onclick="location.href='finance_module.html'">
+          <div class="mod-icon-wrap" style="background:#EFF6FF">💰</div>
+          <div class="mod-title">Finance</div>
+          <div class="mod-desc">P&L, budgets, Excel AI summaries</div>
+          <span class="mod-tag" style="background:#DBEAFE;color:#1D4ED8">KPI tracked</span>
+        </div>
+        <div class="mod-card locked">
+          <div class="mod-icon-wrap" style="background:#FEF9C3">📊</div>
+          <div class="mod-title">Sales Report 🔒</div>
+          <div class="mod-desc">Natural language queries, KPI charts</div>
+          <span class="mod-tag" style="background:#F3F4F6;color:#6B7280">Restricted</span>
+        </div>
+        <div class="mod-card" onclick="showPage('transit')">
+          <div class="mod-icon-wrap" style="background:#F0FDF4">🚌</div>
+          <div class="mod-title">Transit</div>
+          <div class="mod-desc">Fleet tracking, route management</div>
+          <span class="mod-tag" style="background:#DCFCE7;color:#166534">Live data</span>
+        </div>
+        <div class="mod-card" onclick="showPage('wms')">
+          <div class="mod-icon-wrap" style="background:#FDF4FF">📦</div>
+          <div class="mod-title">WMS</div>
+          <div class="mod-desc">Warehouse inventory, stock levels</div>
+          <span class="mod-tag" style="background:#F5F3FF;color:#7C3AED">AI powered</span>
+        </div>
+        <div class="mod-card locked">
+          <div class="mod-icon-wrap" style="background:#FEF2F2">🚚</div>
+          <div class="mod-title">Logistics 🔒</div>
+          <div class="mod-desc">Shipment tracking, dispatch management</div>
+          <span class="mod-tag" style="background:#F3F4F6;color:#6B7280">Restricted</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Recent AI activity</span>
+          <span class="card-badge cb-ai">AI Log</span>
+        </div>
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>Time</th><th>User</th><th>Query</th><th>Module</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="color:var(--light)">09:42</td>
+              <td style="font-weight:600">Saurabh</td>
+              <td>Summarise May 2026 sales</td>
+              <td><span class="card-badge cb-kpi">Finance</span></td>
+              <td><span class="status-dot" style="background:#16A34A"></span>Done</td>
+            </tr>
+            <tr>
+              <td style="color:var(--light)">09:18</td>
+              <td style="font-weight:600">Priya</td>
+              <td>Compare 3 resumes for Dev role</td>
+              <td><span class="card-badge cb-ai">HR</span></td>
+              <td><span class="status-dot" style="background:#16A34A"></span>Done</td>
+            </tr>
+            <tr>
+              <td style="color:var(--light)">08:55</td>
+              <td style="font-weight:600">Rahul</td>
+              <td>Which dept overspent Q1?</td>
+              <td><span class="card-badge cb-kpi">Finance</span></td>
+              <td><span class="status-dot" style="background:#16A34A"></span>Done</td>
+            </tr>
+            <tr>
+              <td style="color:var(--light)">08:30</td>
+              <td style="font-weight:600">Admin</td>
+              <td>Transit fleet status report</td>
+              <td><span class="card-badge" style="background:#DCFCE7;color:#166534">Transit</span></td>
+              <td><span class="status-dot" style="background:#16A34A"></span>Done</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div><!-- /dashboard -->
+
+    <!-- ══ PAGE: HR ══ -->
+    <div class="page" id="page-hr">
+      <div class="page-header">
+        <div class="page-header-icon" style="background:#E6F4F0">👥</div>
+        <div>
+          <h2>Human Resources</h2>
+          <p>Resume compare · Job descriptions · Shortlist candidates · Interview schedule</p>
+        </div>
+      </div>
+
+      <div class="hr-tabs">
+        <div class="hr-tab active" id="tab-resume" onclick="showHrTab('resume')">Resume Compare</div>
+        <div class="hr-tab" id="tab-jd" onclick="showHrTab('jd')">Job Descriptions</div>
+        <div class="hr-tab" id="tab-shortlist" onclick="showHrTab('shortlist')">Shortlist Candidates</div>
+        <div class="hr-tab" id="tab-interview" onclick="showHrTab('interview')">Interview Schedule</div>
+      </div>
+
+      <!-- HR sub: Resume Compare -->
+      <div class="hr-page active" id="hrpage-resume">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div class="section-title">AI Resume Comparison — React Developer Role</div>
+          <button class="ai-send-btn" style="font-size:11px;padding:7px 14px">+ Upload Resume</button>
+        </div>
+
+        <div class="resume-grid">
+          <div class="resume-card winner">
+            <div style="font-size:9px;font-weight:700;color:var(--primary);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px">⭐ Best Match</div>
+            <div class="resume-top">
+              <div class="resume-avatar" style="background:#E6F4F0;color:#0D5C46">AK</div>
+              <div>
+                <div class="resume-name">Amit Kumar</div>
+                <div class="resume-role">5 yrs · React, Node.js, Python</div>
+              </div>
+            </div>
+            <div class="score-bar-wrap">
+              <div class="score-label"><span>Skills match</span><span style="font-weight:600;color:var(--primary)">94%</span></div>
+              <div class="score-track"><div class="score-fill" style="width:94%;background:var(--primary)"></div></div>
+            </div>
+            <div class="score-bar-wrap">
+              <div class="score-label"><span>Experience</span><span style="font-weight:600;color:var(--blue)">88%</span></div>
+              <div class="score-track"><div class="score-fill" style="width:88%;background:var(--blue)"></div></div>
+            </div>
+            <div class="score-bar-wrap">
+              <div class="score-label"><span>Culture fit</span><span style="font-weight:600;color:var(--purple)">82%</span></div>
+              <div class="score-track"><div class="score-fill" style="width:82%;background:var(--purple)"></div></div>
+            </div>
+            <div class="resume-tags">
+              <span class="skill-tag">React</span><span class="skill-tag">Node.js</span><span class="skill-tag">Python</span><span class="skill-tag">AWS</span>
+            </div>
+          </div>
+
+          <div class="resume-card">
+            <div class="resume-top">
+              <div class="resume-avatar" style="background:#EFF6FF;color:#1D4ED8">PS</div>
+              <div>
+                <div class="resume-name">Priya Sharma</div>
+                <div class="resume-role">3 yrs · React, Angular, JS</div>
+              </div>
+            </div>
+            <div class="score-bar-wrap">
+              <div class="score-label"><span>Skills match</span><span style="font-weight:600;color:var(--primary)">76%</span></div>
+              <div class="score-track"><div class="score-fill" style="width:76%;background:var(--primary)"></div></div>
+            </div>
+            <div class="score-bar-wrap">
+              <div class="score-label"><span>Experience</span><span style="font-weight:600;color:var(--blue)">65%</span></div>
+              <div class="score-track"><div class="score-fill" style="width:65%;background:var(--blue)"></div></div>
+            </div>
+            <div class="score-bar-wrap">
+              <div class="score-label"><span>Culture fit</span><span style="font-weight:600;color:var(--purple)">79%</span></div>
+              <div class="score-track"><div class="score-fill" style="width:79%;background:var(--purple)"></div></div>
+            </div>
+            <div class="resume-tags">
+              <span class="skill-tag">React</span><span class="skill-tag">Angular</span><span class="skill-tag">TypeScript</span>
+            </div>
+          </div>
+
+          <div class="resume-card">
+            <div class="resume-top">
+              <div class="resume-avatar" style="background:#FDF4FF;color:#7C3AED">RV</div>
+              <div>
+                <div class="resume-name">Rohit Verma</div>
+                <div class="resume-role">4 yrs · Vue, React, Docker</div>
+              </div>
+            </div>
+            <div class="score-bar-wrap">
+              <div class="score-label"><span>Skills match</span><span style="font-weight:600;color:var(--primary)">71%</span></div>
+              <div class="score-track"><div class="score-fill" style="width:71%;background:var(--primary)"></div></div>
+            </div>
+            <div class="score-bar-wrap">
+              <div class="score-label"><span>Experience</span><span style="font-weight:600;color:var(--blue)">80%</span></div>
+              <div class="score-track"><div class="score-fill" style="width:80%;background:var(--blue)"></div></div>
+            </div>
+            <div class="score-bar-wrap">
+              <div class="score-label"><span>Culture fit</span><span style="font-weight:600;color:var(--purple)">68%</span></div>
+              <div class="score-track"><div class="score-fill" style="width:68%;background:var(--purple)"></div></div>
+            </div>
+            <div class="resume-tags">
+              <span class="skill-tag">Vue.js</span><span class="skill-tag">React</span><span class="skill-tag">Docker</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ai-verdict">
+          🤖 <strong>AI Verdict:</strong> Amit Kumar is the strongest match at 94% skill alignment with the React Developer JD. Priya Sharma shows strong culture fit and growth potential. Recommend scheduling Amit for a technical round first.
+        </div>
+      </div>
+
+      <!-- HR sub: Job Descriptions -->
+      <div class="hr-page" id="hrpage-jd">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div class="section-title">Job Descriptions</div>
+          <button class="ai-send-btn" style="font-size:11px;padding:7px 14px">+ New JD</button>
+        </div>
+        <div class="jd-grid">
+          <div class="jd-card">
+            <div style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px">Active Positions</div>
+            <div class="jd-row">
+              <div class="jd-num">1</div>
+              <div>
+                <div class="jd-title">React Developer</div>
+                <div class="jd-meta">Engineering · Full-time · 5+ yrs</div>
+              </div>
+              <span class="jd-status js-open">Open</span>
+            </div>
+            <div class="jd-row">
+              <div class="jd-num">2</div>
+              <div>
+                <div class="jd-title">HR Manager</div>
+                <div class="jd-meta">Human Resources · Full-time · 3+ yrs</div>
+              </div>
+              <span class="jd-status js-open">Open</span>
+            </div>
+            <div class="jd-row">
+              <div class="jd-num">3</div>
+              <div>
+                <div class="jd-title">Finance Analyst</div>
+                <div class="jd-meta">Finance · Full-time · 2+ yrs</div>
+              </div>
+              <span class="jd-status js-draft">Draft</span>
+            </div>
+            <div class="jd-row">
+              <div class="jd-num">4</div>
+              <div>
+                <div class="jd-title">Logistics Coordinator</div>
+                <div class="jd-meta">Operations · Full-time · 1+ yr</div>
+              </div>
+              <span class="jd-status js-open">Open</span>
+            </div>
+            <div class="jd-row">
+              <div class="jd-num">5</div>
+              <div>
+                <div class="jd-title">Warehouse Supervisor</div>
+                <div class="jd-meta">WMS · Full-time · 3+ yrs</div>
+              </div>
+              <span class="jd-status js-closed">Closed</span>
+            </div>
+          </div>
+          <div class="jd-card">
+            <div style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px">JD Stats</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div style="background:var(--bg);border-radius:8px;padding:12px;text-align:center;">
+                <div style="font-size:24px;font-weight:700;color:var(--text)">17</div>
+                <div style="font-size:10px;color:var(--muted)">Open positions</div>
+              </div>
+              <div style="background:var(--bg);border-radius:8px;padding:12px;text-align:center;">
+                <div style="font-size:24px;font-weight:700;color:var(--blue)">43</div>
+                <div style="font-size:10px;color:var(--muted)">Applicants</div>
+              </div>
+              <div style="background:var(--bg);border-radius:8px;padding:12px;text-align:center;">
+                <div style="font-size:24px;font-weight:700;color:var(--accent)">8</div>
+                <div style="font-size:10px;color:var(--muted)">Shortlisted</div>
+              </div>
+              <div style="background:var(--bg);border-radius:8px;padding:12px;text-align:center;">
+                <div style="font-size:24px;font-weight:700;color:var(--primary)">3</div>
+                <div style="font-size:10px;color:var(--muted)">Offer stage</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HR sub: Shortlist -->
+      <div class="hr-page" id="hrpage-shortlist">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div class="section-title">Shortlisted Candidates</div>
+          <button class="ai-send-btn" style="font-size:11px;padding:7px 14px">🤖 AI Re-rank</button>
+        </div>
+        <div class="card" style="padding:0">
+          <table class="shortlist-table">
+            <thead>
+              <tr>
+                <th>#</th><th>Candidate</th><th>Applied For</th><th>AI Fit Score</th><th>Skills</th><th>Status</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="color:var(--light);font-weight:600">01</td>
+                <td><div class="candidate-name">Amit Kumar</div><div class="candidate-role">amit.k@email.com</div></td>
+                <td>React Developer</td>
+                <td><span class="fit-score high">● 94%</span></td>
+                <td><span class="skill-tag">React</span> <span class="skill-tag">Node</span></td>
+                <td><span class="card-badge cb-ai">Shortlisted</span></td>
+                <td><button class="action-btn btn-schedule">Schedule</button></td>
+              </tr>
+              <tr>
+                <td style="color:var(--light);font-weight:600">02</td>
+                <td><div class="candidate-name">Priya Sharma</div><div class="candidate-role">priya.s@email.com</div></td>
+                <td>React Developer</td>
+                <td><span class="fit-score mid">● 76%</span></td>
+                <td><span class="skill-tag">Angular</span> <span class="skill-tag">TS</span></td>
+                <td><span class="card-badge cb-ai">Shortlisted</span></td>
+                <td><button class="action-btn btn-schedule">Schedule</button></td>
+              </tr>
+              <tr>
+                <td style="color:var(--light);font-weight:600">03</td>
+                <td><div class="candidate-name">Sneha Patel</div><div class="candidate-role">sneha.p@email.com</div></td>
+                <td>HR Manager</td>
+                <td><span class="fit-score high">● 89%</span></td>
+                <td><span class="skill-tag">HRIS</span> <span class="skill-tag">L&D</span></td>
+                <td><span class="card-badge cb-kpi">In Review</span></td>
+                <td><button class="action-btn btn-schedule">Schedule</button></td>
+              </tr>
+              <tr>
+                <td style="color:var(--light);font-weight:600">04</td>
+                <td><div class="candidate-name">Rohit Verma</div><div class="candidate-role">rohit.v@email.com</div></td>
+                <td>React Developer</td>
+                <td><span class="fit-score mid">● 71%</span></td>
+                <td><span class="skill-tag">Vue</span> <span class="skill-tag">Docker</span></td>
+                <td><span class="card-badge" style="background:#FEF3C7;color:#92400E">Pending</span></td>
+                <td><button class="action-btn btn-reject">Reject</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- HR sub: Interview Schedule -->
+      <div class="hr-page" id="hrpage-interview">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div class="section-title">Interview Schedule</div>
+          <button class="ai-send-btn" style="font-size:11px;padding:7px 14px">+ Schedule Interview</button>
+        </div>
+        <div class="interview-grid">
+          <div>
+            <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px">Upcoming</div>
+            <div class="interview-card">
+              <div class="int-date-box"><div class="int-day">29</div><div class="int-mon">May</div></div>
+              <div style="flex:1">
+                <div class="int-name">Amit Kumar</div>
+                <div class="int-meta">React Developer · Technical Round</div>
+                <div class="int-time">🕐 10:30 AM · Zoom</div>
+              </div>
+              <span class="int-badge ib-confirmed">Confirmed</span>
+            </div>
+            <div class="interview-card">
+              <div class="int-date-box"><div class="int-day">30</div><div class="int-mon">May</div></div>
+              <div style="flex:1">
+                <div class="int-name">Sneha Patel</div>
+                <div class="int-meta">HR Manager · HR Round</div>
+                <div class="int-time">🕐 2:00 PM · Office</div>
+              </div>
+              <span class="int-badge ib-pending">Pending</span>
+            </div>
+            <div class="interview-card">
+              <div class="int-date-box"><div class="int-day">02</div><div class="int-mon">Jun</div></div>
+              <div style="flex:1">
+                <div class="int-name">Priya Sharma</div>
+                <div class="int-meta">React Developer · Final Round</div>
+                <div class="int-time">🕐 11:00 AM · Zoom</div>
+              </div>
+              <span class="int-badge ib-pending">Pending</span>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px">This Week Stats</div>
+            <div class="card">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+                <div style="background:var(--bg);border-radius:8px;padding:12px;text-align:center">
+                  <div style="font-size:22px;font-weight:700;color:var(--text)">6</div>
+                  <div style="font-size:10px;color:var(--muted)">Interviews this week</div>
+                </div>
+                <div style="background:var(--bg);border-radius:8px;padding:12px;text-align:center">
+                  <div style="font-size:22px;font-weight:700;color:var(--primary)">2</div>
+                  <div style="font-size:10px;color:var(--muted)">Offers extended</div>
+                </div>
+              </div>
+              <div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:8px">Completed interviews</div>
+              <div class="interview-card" style="background:var(--bg);border-color:var(--border)">
+                <div class="int-date-box" style="background:#6B7280"><div class="int-day">27</div><div class="int-mon">May</div></div>
+                <div style="flex:1">
+                  <div class="int-name">Karan Mehta</div>
+                  <div class="int-meta">Finance Analyst · Completed</div>
+                  <div class="int-time" style="color:var(--muted)">🕐 3:00 PM · Office</div>
+                </div>
+                <span class="int-badge ib-done">Done</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /hr -->
+
+    <!-- ══ PAGE: FINANCE ══ -->
+    <div class="page" id="page-finance">
+      <div class="page-header">
+        <div class="page-header-icon" style="background:#EFF6FF">💰</div>
+        <div>
+          <h2>Finance</h2>
+          <p>P&amp;L · Budgets · Excel AI summaries · KPI tracking</p>
+        </div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-card"><div class="kpi-label">Total revenue</div><div class="kpi-value">₹84.2L</div><div class="kpi-delta up">▲ +14%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total expenses</div><div class="kpi-value">₹51.7L</div><div class="kpi-delta warn">▲ +8%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Net profit</div><div class="kpi-value">₹32.5L</div><div class="kpi-delta up">▲ 22% margin</div></div>
+        <div class="kpi-card"><div class="kpi-label">Budget used</div><div class="kpi-value">68%</div><div class="kpi-delta up">32% remaining</div></div>
+      </div>
+      <div class="ai-bar">
+        <div class="ai-dot"></div>
+        <div class="ai-bar-text">Upload Excel for AI summary, or ask: <strong>"Which dept overspent Q1?"</strong></div>
+        <button class="ai-send-btn">📋 Upload Excel</button>
+      </div>
+      <div style="text-align:center;padding:40px;color:var(--muted);font-size:13px">
+        📊 Charts · Department budgets · AI summaries → <em>Connect your data to see full Finance module</em>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: TRAINING ══ -->
+    <div class="page" id="page-training">
+      <div class="page-header">
+        <div class="page-header-icon" style="background:#FEF3C7">🎓</div>
+        <div><h2>Training</h2><p>Course tracking · Completions · Certifications</p></div>
+      </div>
+      <div style="text-align:center;padding:60px;color:var(--muted);font-size:13px">🎓 Training module — courses, completions, AI recommendations coming in Phase 2</div>
+    </div>
+
+    <!-- ══ PAGE: TRANSIT ══ -->
+    <div class="page" id="page-transit">
+      <div class="page-header">
+        <div class="page-header-icon" style="background:#F0FDF4">🚌</div>
+        <div><h2>Transit</h2><p>Fleet tracking · Route management · Driver assignments</p></div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-card"><div class="kpi-label">Active vehicles</div><div class="kpi-value">34</div><div class="kpi-delta up">▲ 2 added this month</div></div>
+        <div class="kpi-card"><div class="kpi-label">Routes today</div><div class="kpi-value">18</div><div class="kpi-delta up">▲ On schedule</div></div>
+        <div class="kpi-card"><div class="kpi-label">Trips completed</div><div class="kpi-value">142</div><div class="kpi-delta up">▲ +12 vs yesterday</div></div>
+        <div class="kpi-card"><div class="kpi-label">Fuel efficiency</div><div class="kpi-value">82%</div><div class="kpi-delta warn">⚠ -3% this week</div></div>
+      </div>
+      <div style="text-align:center;padding:40px;color:var(--muted);font-size:13px">🚌 Transit map · Fleet management · Driver schedule → <em>Connect your data to see full Transit module</em></div>
+    </div>
+
+    <!-- ══ PAGE: WMS ══ -->
+    <div class="page" id="page-wms">
+      <div class="page-header">
+        <div class="page-header-icon" style="background:#FDF4FF">📦</div>
+        <div><h2>WMS — Warehouse Management</h2><p>Inventory · Stock levels · Inbound / Outbound</p></div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-card"><div class="kpi-label">Total SKUs</div><div class="kpi-value">4,820</div><div class="kpi-delta up">▲ 120 added</div></div>
+        <div class="kpi-card"><div class="kpi-label">Low stock alerts</div><div class="kpi-value">17</div><div class="kpi-delta warn">⚠ Needs reorder</div></div>
+        <div class="kpi-card"><div class="kpi-label">Inbound today</div><div class="kpi-value">230</div><div class="kpi-delta up">▲ units received</div></div>
+        <div class="kpi-card"><div class="kpi-label">Outbound today</div><div class="kpi-value">185</div><div class="kpi-delta up">▲ dispatched</div></div>
+      </div>
+      <div style="text-align:center;padding:40px;color:var(--muted);font-size:13px">📦 Warehouse map · Stock movement · AI inventory predictions → <em>Connect your data to see full WMS module</em></div>
+    </div>
+
+    <!-- ══ PAGE: ASSETS ══ -->
+    <div class="page" id="page-assets">
+      <div class="page-header">
+        <div class="page-header-icon" style="background:#FEF3C7">🏭</div>
+        <div><h2>Asset Details</h2><p>Asset register · Maintenance · Depreciation</p></div>
+      </div>
+      <div style="text-align:center;padding:60px;color:var(--muted);font-size:13px">🏭 Asset register · Maintenance schedule · Depreciation tracker → <em>Phase 2</em></div>
+    </div>
+
+    <!-- ══ PAGE: EXCEL AI ══ -->
+    <div class="page" id="page-excel-ai">
+      <div class="page-header">
+        <div class="page-header-icon" style="background:#E6F4F0">📋</div>
+        <div><h2>Excel AI</h2><p>Upload any Excel file — AI reads, summarises, and flags anomalies</p></div>
+      </div>
+      <div style="border:2px dashed var(--border);border-radius:12px;padding:50px;text-align:center;color:var(--muted)">
+        <div style="font-size:36px;margin-bottom:12px">📋</div>
+        <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">Drop your .xlsx or .csv here</div>
+        <div style="font-size:12px">AI will auto-summarise P&amp;L, flag anomalies, suggest actions</div>
+        <button class="ai-send-btn" style="margin-top:16px">Browse File</button>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: SETTINGS ══ -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <div class="page-header-icon" style="background:#F3F4F6">⚙️</div>
+        <div><h2>Settings</h2><p>Role management · Module access · User preferences</p></div>
+      </div>
+      <div class="card" style="max-width:600px">
+        <div class="card-header"><span class="card-title">Module Access Control</span><span class="card-badge cb-ai">Admin Only</span></div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:14px">Set which roles can access each module. Users see all menu items but locked ones are grayed out.</div>
+        <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <thead>
+            <tr>
+              <th style="text-align:left;padding:6px;color:var(--light);font-size:10px;text-transform:uppercase;border-bottom:1px solid var(--border)">Module</th>
+              <th style="text-align:center;padding:6px;color:var(--light);font-size:10px;text-transform:uppercase;border-bottom:1px solid var(--border)">Admin</th>
+              <th style="text-align:center;padding:6px;color:var(--light);font-size:10px;text-transform:uppercase;border-bottom:1px solid var(--border)">Manager</th>
+              <th style="text-align:center;padding:6px;color:var(--light);font-size:10px;text-transform:uppercase;border-bottom:1px solid var(--border)">Staff</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="padding:8px 6px;border-bottom:1px solid #F9FAFB">Dashboard</td><td style="text-align:center">✅</td><td style="text-align:center">✅</td><td style="text-align:center">✅</td></tr>
+            <tr><td style="padding:8px 6px;border-bottom:1px solid #F9FAFB">HR</td><td style="text-align:center">✅</td><td style="text-align:center">✅</td><td style="text-align:center">🔒</td></tr>
+            <tr><td style="padding:8px 6px;border-bottom:1px solid #F9FAFB">Finance</td><td style="text-align:center">✅</td><td style="text-align:center">✅</td><td style="text-align:center">🔒</td></tr>
+            <tr><td style="padding:8px 6px;border-bottom:1px solid #F9FAFB">Sales Report</td><td style="text-align:center">✅</td><td style="text-align:center">🔒</td><td style="text-align:center">🔒</td></tr>
+            <tr><td style="padding:8px 6px;border-bottom:1px solid #F9FAFB">Transit</td><td style="text-align:center">✅</td><td style="text-align:center">✅</td><td style="text-align:center">✅</td></tr>
+            <tr><td style="padding:8px 6px;border-bottom:1px solid #F9FAFB">WMS</td><td style="text-align:center">✅</td><td style="text-align:center">✅</td><td style="text-align:center">✅</td></tr>
+            <tr><td style="padding:8px 6px">Logistics</td><td style="text-align:center">✅</td><td style="text-align:center">🔒</td><td style="text-align:center">🔒</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+  // ── CHART DATA ──
+  const months = ['Dec','Jan','Feb','Mar','Apr','May'];
+  const rev = [62,68,71,75,74,84];
+  const exp = [40,43,46,48,47,52];
+  const maxV = Math.max(...rev);
+
+  const chartEl = document.getElementById('main-chart');
+  months.forEach((m, i) => {
+    const rh = Math.round(rev[i] / maxV * 100);
+    const eh = Math.round(exp[i] / maxV * 100);
+    chartEl.innerHTML += `
+      <div class="chart-group">
+        <div class="chart-bars-inner">
+          <div class="bar-r" style="height:${rh}px"></div>
+          <div class="bar-e" style="height:${eh}px"></div>
+        </div>
+        <div class="chart-lbl">${m}</div>
+      </div>`;
+  });
+
+  // ── KPI PROGRESS ──
+  const kpiData = [
+    {lbl:'Sales', pct:88, color:'#0D5C46'},
+    {lbl:'HR', pct:72, color:'#3B82F6'},
+    {lbl:'Finance', pct:91, color:'#8B5CF6'},
+    {lbl:'Training', pct:65, color:'#F59E0B'},
+    {lbl:'Assets', pct:55, color:'#EF4444'},
+  ];
+  const kpiEl = document.getElementById('kpi-progress');
+  kpiData.forEach(k => {
+    kpiEl.innerHTML += `
+      <div class="kpi-prog-row">
+        <span class="kpi-prog-lbl">${k.lbl}</span>
+        <div class="kpi-prog-track"><div class="kpi-prog-fill" style="width:${k.pct}%;background:${k.color}"></div></div>
+        <span class="kpi-prog-val">${k.pct}%</span>
+      </div>`;
+  });
+
+  // ── PAGE NAVIGATION ──
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+    const page = document.getElementById('page-' + id);
+    if (page) page.classList.add('active');
+
+    // update topbar
+    const titles = {
+      'dashboard': ['Good morning, Saurabh', 'Thursday, 28 May 2026 · All systems operational'],
+      'hr': ['Human Resources', 'Resume Compare · Job Descriptions · Shortlist · Interview Schedule'],
+      'finance': ['Finance', 'P&L · Budgets · Excel AI · KPI Tracking'],
+      'training': ['Training', 'Course tracking · Completions · Certifications'],
+      'transit': ['Transit', 'Fleet tracking · Routes · Driver assignments'],
+      'wms': ['WMS — Warehouse', 'Inventory · Stock levels · Inbound / Outbound'],
+      'assets': ['Asset Details', 'Asset register · Maintenance · Depreciation'],
+      'excel-ai': ['Excel AI', 'Upload Excel → AI summarises instantly'],
+      'settings': ['Settings & Access Control', 'Role management · Module permissions'],
+    };
+    if (titles[id]) {
+      document.getElementById('top-title').textContent = titles[id][0];
+      document.getElementById('top-sub').textContent = titles[id][1];
+    }
+
+    // find and activate matching nav item by onclick
+    document.querySelectorAll('.nav-item:not(.locked)').forEach(n => {
+      const oc = n.getAttribute('onclick');
+      if (oc && oc.includes("'" + id + "'")) n.classList.add('active');
+    });
+  }
+
+  // ── HR SUB-TABS ──
+  function showHrTab(tab) {
+    document.querySelectorAll('.hr-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.hr-page').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.getElementById('hrpage-' + tab).classList.add('active');
+  }
+</script>
+</body>
+</html>

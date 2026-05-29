@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorkSphere — HR Module</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #0D5C46; --primary-mid: #1D9E75; --primary-light: #E6F4F0;
+  --blue: #2563EB; --blue-light: #EFF6FF;
+  --amber: #D97706; --amber-light: #FFFBEB;
+  --purple: #7C3AED; --purple-light: #F5F3FF;
+  --red: #DC2626; --red-light: #FEF2F2;
+  --green: #16A34A; --green-light: #F0FDF4;
+  --bg: #F4F6F9; --card: #FFFFFF; --border: #E5E7EB;
+  --text: #111827; --muted: #6B7280; --light: #9CA3AF;
+  --sidebar: 230px; --topbar: 58px;
+  --font: 'DM Sans', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:13px;display:flex;height:100vh;overflow:hidden;}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar);background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;flex-shrink:0;}
+.sb-brand{padding:15px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+.sb-logo{width:32px;height:32px;background:var(--primary);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700;flex-shrink:0;}
+.sb-name{font-size:13px;font-weight:600;color:var(--text);}
+.sb-sub{font-size:10px;color:var(--muted);}
+.sb-search{padding:10px 12px;border-bottom:1px solid var(--border);position:relative;}
+.sb-search input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:7px 10px 7px 28px;font-size:12px;font-family:var(--font);outline:none;color:var(--text);}
+.sb-search-ico{position:absolute;left:21px;top:50%;transform:translateY(-50%);color:var(--light);font-size:12px;}
+.sb-nav{flex:1;overflow-y:auto;padding:8px;}
+.sb-nav::-webkit-scrollbar{width:3px;}
+.sb-nav::-webkit-scrollbar-thumb{background:var(--border);}
+.nav-sec-lbl{font-size:9px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--light);padding:8px 8px 4px;}
+.ni{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:7px;cursor:pointer;margin-bottom:1px;color:var(--muted);transition:background .12s;}
+.ni:hover{background:var(--bg);}
+.ni.active{background:var(--primary-light);color:var(--primary);}
+.ni.active .ni-lbl{color:var(--primary);font-weight:600;}
+.ni-ico{font-size:15px;width:17px;flex-shrink:0;}
+.ni-lbl{font-size:12px;font-weight:500;flex:1;}
+.ni-badge{font-size:9px;padding:2px 6px;border-radius:20px;font-weight:600;margin-left:auto;}
+.nb-blue{background:#DBEAFE;color:#1D4ED8;}
+.nb-amber{background:#FEF3C7;color:#92400E;}
+.ni.locked{opacity:.5;cursor:not-allowed;}
+.ni.locked:hover{background:transparent;}
+.sb-foot{border-top:1px solid var(--border);padding:8px;}
+.user-row{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:7px;cursor:pointer;}
+.user-row:hover{background:var(--bg);}
+.ava{width:30px;height:30px;border-radius:50%;background:#DBEAFE;color:#1D4ED8;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;}
+.u-name{font-size:11px;font-weight:600;color:var(--text);}
+.u-role{font-size:10px;color:var(--muted);}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{height:var(--topbar);background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 22px;gap:12px;flex-shrink:0;}
+.tb-title h1{font-size:16px;font-weight:600;color:var(--text);}
+.tb-title p{font-size:11px;color:var(--muted);}
+.tb-r{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.tb-ico{width:32px;height:32px;background:var(--bg);border:1px solid var(--border);border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;}
+.tb-ico:hover{background:var(--primary-light);}
+.tb-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;background:var(--card);border:1px solid var(--border);border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;}
+.tb-btn:hover{background:var(--bg);}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;padding:20px 24px;}
+.content::-webkit-scrollbar{width:5px;}
+.content::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* PAGE HEADER */
+.pg-hd{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border);}
+.pg-ico{width:40px;height:40px;background:var(--primary-light);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.pg-hd h2{font-size:19px;font-weight:700;color:var(--text);}
+.pg-hd p{font-size:11px;color:var(--muted);margin-top:2px;}
+.pg-hd-r{margin-left:auto;display:flex;gap:8px;}
+
+/* TABS */
+.tabs{display:flex;gap:0;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:22px;width:fit-content;}
+.tab{padding:8px 18px;border-radius:7px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .15s;white-space:nowrap;display:flex;align-items:center;gap:6px;}
+.tab.active{background:var(--card);color:var(--primary);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+.tab:hover:not(.active){color:var(--text);}
+.tab-count{font-size:9px;padding:1px 6px;border-radius:20px;background:var(--primary-light);color:var(--primary);font-weight:700;}
+.tab.active .tab-count{background:var(--primary);color:#fff;}
+
+/* SUB PAGES */
+.subpage{display:none;}
+.subpage.active{display:block;}
+
+/* BUTTONS */
+.btn-primary{background:var(--primary);color:#fff;border:none;padding:9px 18px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);display:inline-flex;align-items:center;gap:6px;transition:background .15s;}
+.btn-primary:hover{background:#0a4a37;}
+.btn-outline{background:var(--card);color:var(--text);border:1px solid var(--border);padding:8px 16px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font);display:inline-flex;align-items:center;gap:6px;}
+.btn-outline:hover{background:var(--bg);}
+.btn-sm{padding:5px 12px;font-size:11px;border-radius:6px;}
+.btn-green{background:var(--green-light);color:var(--green);border:1px solid #BBF7D0;}
+.btn-red{background:var(--red-light);color:var(--red);border:1px solid #FECACA;}
+.btn-blue{background:var(--blue-light);color:var(--blue);border:1px solid #BFDBFE;}
+.btn-amber{background:var(--amber-light);color:var(--amber);border:1px solid #FDE68A;}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.card-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);}
+.badge{font-size:9px;padding:3px 8px;border-radius:20px;font-weight:700;}
+.b-green{background:#DCFCE7;color:#166534;}
+.b-blue{background:#DBEAFE;color:#1D4ED8;}
+.b-amber{background:#FEF3C7;color:#92400E;}
+.b-red{background:#FEE2E2;color:#991B1B;}
+.b-gray{background:#F3F4F6;color:#374151;}
+.b-purple{background:#EDE9FE;color:#5B21B6;}
+
+/* GRIDS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
+
+/* KPI MINI */
+.kpi-mini{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+.kpi-mini-lbl{font-size:10px;color:var(--muted);margin-bottom:5px;font-weight:500;}
+.kpi-mini-val{font-size:22px;font-weight:700;color:var(--text);line-height:1;}
+.kpi-mini-sub{font-size:10px;margin-top:4px;}
+.delta-up{color:var(--green);}
+.delta-dn{color:var(--red);}
+.delta-warn{color:var(--amber);}
+
+/* ═══ TAB 1: JD ═══ */
+.jd-form-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.jd-form-hd{background:var(--primary);padding:16px 20px;display:flex;align-items:center;gap:10px;}
+.jd-form-hd h3{font-size:15px;font-weight:600;color:#fff;}
+.jd-form-hd p{font-size:11px;color:rgba(255,255,255,.75);margin-top:2px;}
+.jd-form-body{padding:20px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px;}
+.form-full{margin-bottom:14px;}
+.form-group label{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
+.form-group input,.form-group select,.form-group textarea{width:100%;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13px;font-family:var(--font);color:var(--text);background:var(--bg);outline:none;transition:border .15s;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--primary-mid);background:#fff;}
+.form-group textarea{resize:vertical;min-height:100px;line-height:1.6;}
+.skills-input-wrap{display:flex;gap:8px;}
+.skills-input-wrap input{flex:1;}
+.skills-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.skill-chip{display:inline-flex;align-items:center;gap:5px;background:var(--primary-light);color:var(--primary);border:1px solid #A7F3D0;border-radius:20px;padding:4px 10px;font-size:11px;font-weight:500;}
+.skill-chip span{cursor:pointer;opacity:.6;font-size:13px;line-height:1;}
+.skill-chip span:hover{opacity:1;}
+.form-footer{display:flex;gap:10px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--border);background:#FAFAFA;}
+
+.jd-list-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.jd-list-hd{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.jd-list-title{font-size:13px;font-weight:600;color:var(--text);}
+.jd-row{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid #F9FAFB;transition:background .1s;}
+.jd-row:last-child{border-bottom:none;}
+.jd-row:hover{background:#FAFAFA;}
+.jd-num{width:28px;height:28px;background:var(--primary-light);color:var(--primary);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.jd-title-text{font-size:13px;font-weight:600;color:var(--text);}
+.jd-meta{font-size:11px;color:var(--muted);margin-top:1px;}
+.jd-actions{margin-left:auto;display:flex;gap:6px;}
+
+/* ═══ TAB 2: RESUME UPLOAD ═══ */
+.upload-zone{border:2px dashed var(--border);border-radius:12px;padding:40px 24px;text-align:center;cursor:pointer;transition:all .2s;background:#FAFAFA;margin-bottom:18px;}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--primary-mid);background:var(--primary-light);}
+.upload-ico{font-size:40px;margin-bottom:10px;}
+.upload-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:6px;}
+.upload-sub{font-size:12px;color:var(--muted);margin-bottom:16px;}
+.upload-formats{font-size:10px;color:var(--light);margin-top:10px;}
+.jd-select-row{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding:14px 16px;background:var(--card);border:1px solid var(--border);border-radius:10px;}
+.jd-select-lbl{font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;}
+.jd-select-row select{flex:1;border:1px solid var(--border);border-radius:7px;padding:8px 12px;font-size:12px;font-family:var(--font);outline:none;color:var(--text);}
+.uploaded-files{margin-bottom:18px;}
+.uploaded-file-row{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-bottom:6px;}
+.file-ico{font-size:20px;}
+.file-name{font-size:12px;font-weight:500;color:var(--text);flex:1;}
+.file-size{font-size:11px;color:var(--muted);}
+.file-status{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;}
+.fs-ready{background:#DCFCE7;color:#166534;}
+.fs-processing{background:#DBEAFE;color:#1D4ED8;}
+.fs-done{background:#EDE9FE;color:#5B21B6;}
+.file-remove{font-size:14px;color:var(--muted);cursor:pointer;margin-left:4px;}
+.file-remove:hover{color:var(--red);}
+
+/* RESUME CARDS */
+.resume-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px;}
+.resume-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;transition:box-shadow .15s;}
+.resume-card.winner{border-color:var(--primary-mid);border-width:2px;}
+.resume-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.08);}
+.winner-tag{font-size:9px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;display:flex;align-items:center;gap:4px;}
+.res-top{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.res-ava{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.res-name{font-size:13px;font-weight:600;color:var(--text);}
+.res-meta{font-size:10px;color:var(--muted);}
+.score-item{margin-bottom:8px;}
+.score-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:3px;}
+.score-track{height:5px;background:var(--bg);border-radius:3px;overflow:hidden;}
+.score-fill{height:100%;border-radius:3px;transition:width .5s ease;}
+.res-skills{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;}
+.skill-tag{font-size:9px;padding:3px 8px;background:var(--bg);border:1px solid var(--border);border-radius:20px;color:var(--muted);}
+.ai-verdict-box{background:var(--primary-light);border:1px solid #6EE7B7;border-radius:10px;padding:12px 16px;margin-top:16px;font-size:12px;color:var(--primary);line-height:1.7;}
+
+/* ═══ TAB 3: SHORTLIST ═══ */
+.filter-bar{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:10px;}
+.filter-lbl{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;}
+.filter-bar select,.filter-bar input{border:1px solid var(--border);border-radius:7px;padding:7px 10px;font-size:12px;font-family:var(--font);outline:none;background:var(--bg);color:var(--text);}
+.filter-bar input{width:180px;}
+.filter-spacer{flex:1;}
+.cand-table{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.ct-hd{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+table.sl-tbl{width:100%;border-collapse:collapse;}
+.sl-tbl th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--light);padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);background:#FAFAFA;}
+.sl-tbl td{font-size:12px;color:var(--text);padding:12px 14px;border-bottom:1px solid #F9FAFB;vertical-align:middle;}
+.sl-tbl tr:hover td{background:#FAFAFA;}
+.sl-tbl tr:last-child td{border-bottom:none;}
+.cand-name{font-weight:600;font-size:13px;}
+.cand-email{font-size:10px;color:var(--muted);}
+.score-pill{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:12px;padding:4px 10px;border-radius:20px;}
+.sp-high{background:#DCFCE7;color:#166534;}
+.sp-mid{background:#FEF3C7;color:#92400E;}
+.sp-low{background:#FEE2E2;color:#991B1B;}
+.action-group{display:flex;gap:5px;}
+.act-btn{padding:5px 12px;border-radius:6px;font-size:10px;font-weight:700;border:none;cursor:pointer;font-family:var(--font);transition:opacity .1s;}
+.act-btn:hover{opacity:.8;}
+.ab-shortlist{background:#DCFCE7;color:#166534;}
+.ab-interview{background:#DBEAFE;color:#1D4ED8;}
+.ab-reject{background:#FEE2E2;color:#991B1B;}
+.ab-view{background:#F3F4F6;color:#374151;}
+.row-shortlisted td{background:#F0FDF4 !important;}
+.row-rejected td{background:#FEF2F2 !important;opacity:.7;}
+
+/* ═══ TAB 4: INTERVIEW ═══ */
+.int-layout{display:grid;grid-template-columns:1fr 1.5fr;gap:16px;}
+.int-form-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.int-form-hd{padding:14px 18px;border-bottom:1px solid var(--border);background:var(--primary-light);}
+.int-form-hd h3{font-size:14px;font-weight:600;color:var(--primary);}
+.int-form-body{padding:18px;}
+.int-calendar{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.cal-hd{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.cal-title{font-size:14px;font-weight:600;color:var(--text);}
+.cal-nav{display:flex;gap:4px;}
+.cal-nav-btn{width:28px;height:28px;border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;background:var(--bg);}
+.cal-nav-btn:hover{background:var(--primary-light);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--border);margin:0 16px 12px;}
+.cal-day-hdr{background:#FAFAFA;padding:6px;text-align:center;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;}
+.cal-day{background:var(--card);padding:6px;text-align:center;font-size:12px;color:var(--muted);cursor:pointer;min-height:38px;position:relative;}
+.cal-day:hover{background:var(--primary-light);color:var(--primary);}
+.cal-day.today{background:var(--primary);color:#fff;font-weight:700;}
+.cal-day.has-int{color:var(--text);font-weight:600;}
+.cal-day .int-dot{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--primary-mid);}
+.cal-day.other-month{opacity:.35;}
+
+.int-list{padding:0 16px 16px;}
+.int-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--bg);border-radius:9px;margin-bottom:8px;border:1px solid var(--border);}
+.int-date-box{background:var(--primary);color:#fff;border-radius:8px;padding:8px 10px;text-align:center;min-width:44px;flex-shrink:0;}
+.int-date-day{font-size:18px;font-weight:700;line-height:1;}
+.int-date-mon{font-size:9px;text-transform:uppercase;letter-spacing:.5px;opacity:.85;}
+.int-info{flex:1;}
+.int-cand{font-size:13px;font-weight:600;color:var(--text);}
+.int-role{font-size:11px;color:var(--muted);margin-top:1px;}
+.int-time{font-size:11px;color:var(--primary);font-weight:500;margin-top:4px;display:flex;align-items:center;gap:4px;}
+.int-badge{margin-left:auto;flex-shrink:0;}
+.ib-confirmed{background:#DCFCE7;color:#166534;}
+.ib-pending{background:#FEF3C7;color:#92400E;}
+.ib-done{background:#F3F4F6;color:#6B7280;}
+.ib-cancelled{background:#FEE2E2;color:#991B1B;}
+
+/* MODAL OVERLAY */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--card);border-radius:14px;width:520px;max-width:95vw;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.2);}
+.modal-hd{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.modal-hd h3{font-size:15px;font-weight:600;color:var(--text);}
+.modal-close{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:var(--bg);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{background:var(--red-light);color:var(--red);}
+.modal-body{padding:22px;}
+.modal-foot{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;background:#FAFAFA;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:#111827;color:#fff;padding:12px 18px;border-radius:10px;font-size:12px;font-weight:500;z-index:999;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateY(0);}
+.toast.success{background:var(--green);}
+.toast.error{background:var(--red);}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">W</div>
+    <div><div class="sb-name">WorkSphere</div><div class="sb-sub">v1.0 · Python + HTML</div></div>
+  </div>
+  <div class="sb-search">
+    <span class="sb-search-ico">🔍</span>
+    <input placeholder="Search modules…">
+  </div>
+  <div class="sb-nav">
+    <div class="nav-sec-lbl">Main</div>
+    <div class="ni" onclick="location.href='dashboard.html'"><span class="ni-ico">🏠</span><span class="ni-lbl">Dashboard</span></div>
+    <div class="ni active"><span class="ni-ico">👥</span><span class="ni-lbl">HR</span><span class="ni-badge nb-blue">3</span></div>
+    <div class="ni"><span class="ni-ico">💰</span><span class="ni-lbl">Finance</span></div>
+    <div class="ni locked"><span class="ni-ico">📊</span><span class="ni-lbl">Sales Report</span><span style="margin-left:auto;font-size:11px">🔒</span></div>
+    <div class="ni"><span class="ni-ico">🎓</span><span class="ni-lbl">Training</span><span class="ni-badge nb-amber">5</span></div>
+    <div class="ni locked"><span class="ni-ico">🪪</span><span class="ni-lbl">Emp Details</span><span style="margin-left:auto;font-size:11px">🔒</span></div>
+    <div class="ni"><span class="ni-ico">🏭</span><span class="ni-lbl">Asset Details</span></div>
+    <div class="nav-sec-lbl" style="margin-top:6px">Operations</div>
+    <div class="ni"><span class="ni-ico">🚌</span><span class="ni-lbl">Transit</span></div>
+    <div class="ni"><span class="ni-ico">📦</span><span class="ni-lbl">WMS</span></div>
+    <div class="ni locked"><span class="ni-ico">🚚</span><span class="ni-lbl">Logistics</span><span style="margin-left:auto;font-size:11px">🔒</span></div>
+  </div>
+  <div class="sb-foot">
+    <div class="ni"><span class="ni-ico">⚙️</span><span class="ni-lbl">Settings</span></div>
+    <div class="user-row">
+      <div class="ava">SS</div>
+      <div><div class="u-name">Saurabh Saraswat</div><div class="u-role">Admin</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-title">
+      <h1>Human Resources</h1>
+      <p id="tab-subtitle">Job Descriptions · Add, manage, track open positions</p>
+    </div>
+    <div class="tb-r">
+      <div class="tb-ico">🔔</div>
+      <div class="tb-ico">🔄</div>
+      <div class="tb-btn">⚙️ Settings &amp; Logout</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- PAGE HEADER -->
+    <div class="pg-hd">
+      <div class="pg-ico">👥</div>
+      <div>
+        <h2>Human Resources</h2>
+        <p>Manage job descriptions · Upload resumes · Shortlist candidates · Schedule interviews</p>
+      </div>
+      <div class="pg-hd-r">
+        <div class="grid-4" style="margin:0;gap:10px;">
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;text-align:center;min-width:80px;">
+            <div style="font-size:18px;font-weight:700;color:var(--text)">5</div>
+            <div style="font-size:9px;color:var(--muted)">Open JDs</div>
+          </div>
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;text-align:center;min-width:80px;">
+            <div style="font-size:18px;font-weight:700;color:var(--blue)">12</div>
+            <div style="font-size:9px;color:var(--muted)">Resumes</div>
+          </div>
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;text-align:center;min-width:80px;">
+            <div style="font-size:18px;font-weight:700;color:var(--green)">4</div>
+            <div style="font-size:9px;color:var(--muted)">Shortlisted</div>
+          </div>
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;text-align:center;min-width:80px;">
+            <div style="font-size:18px;font-weight:700;color:var(--purple)">3</div>
+            <div style="font-size:9px;color:var(--muted)">Interviews</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <div class="tab active" id="tab-jd" onclick="showTab('jd')">📋 Job Descriptions <span class="tab-count">5</span></div>
+      <div class="tab" id="tab-resume" onclick="showTab('resume')">📄 Upload Resume <span class="tab-count">12</span></div>
+      <div class="tab" id="tab-shortlist" onclick="showTab('shortlist')">⭐ Shortlist Candidates <span class="tab-count">4</span></div>
+      <div class="tab" id="tab-interview" onclick="showTab('interview')">📅 Interview Schedule <span class="tab-count">3</span></div>
+    </div>
+
+    <!-- ══════════════ TAB 1: JOB DESCRIPTIONS ══════════════ -->
+    <div class="subpage active" id="sp-jd">
+      <div class="grid-2">
+
+        <!-- ADD JD FORM -->
+        <div class="jd-form-card">
+          <div class="jd-form-hd">
+            <div>
+              <h3>➕ Add New Job Description</h3>
+              <p>Fill in the details — saved to MySQL automatically</p>
+            </div>
+          </div>
+          <div class="jd-form-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Job Title *</label>
+                <input type="text" id="jd-title" placeholder="e.g. React Developer">
+              </div>
+              <div class="form-group">
+                <label>Department *</label>
+                <select id="jd-dept">
+                  <option value="">Select department</option>
+                  <option>Engineering</option>
+                  <option>Human Resources</option>
+                  <option>Finance</option>
+                  <option>Sales</option>
+                  <option>Operations</option>
+                  <option>Logistics</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Experience Required</label>
+                <select id="jd-exp">
+                  <option>0-1 years (Fresher)</option>
+                  <option>1-3 years</option>
+                  <option selected>3-5 years</option>
+                  <option>5-8 years</option>
+                  <option>8+ years</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Employment Type</label>
+                <select id="jd-type">
+                  <option>Full-time</option>
+                  <option>Part-time</option>
+                  <option>Contract</option>
+                  <option>Internship</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Location</label>
+                <input type="text" id="jd-loc" placeholder="e.g. Gurugram, Haryana">
+              </div>
+              <div class="form-group">
+                <label>Salary Range</label>
+                <input type="text" id="jd-salary" placeholder="e.g. ₹8L - ₹14L per year">
+              </div>
+            </div>
+            <div class="form-full form-group">
+              <label>Required Skills</label>
+              <div class="skills-input-wrap">
+                <input type="text" id="skill-input" placeholder="Type a skill and press Enter…" onkeydown="addSkill(event)">
+                <button class="btn-outline btn-sm" onclick="addSkillBtn()">+ Add</button>
+              </div>
+              <div class="skills-tags" id="skills-tags">
+                <span class="skill-chip">React <span onclick="removeSkill(this)">×</span></span>
+                <span class="skill-chip">Node.js <span onclick="removeSkill(this)">×</span></span>
+                <span class="skill-chip">Python <span onclick="removeSkill(this)">×</span></span>
+              </div>
+            </div>
+            <div class="form-full form-group">
+              <label>Job Description *</label>
+              <textarea id="jd-desc" placeholder="Describe the role, responsibilities, what the candidate will work on…"></textarea>
+            </div>
+            <div class="form-full form-group">
+              <label>Requirements / Qualifications</label>
+              <textarea id="jd-req" style="min-height:70px" placeholder="B.Tech in Computer Science or equivalent…"></textarea>
+            </div>
+          </div>
+          <div class="form-footer">
+            <button class="btn-outline" onclick="clearForm()">Clear</button>
+            <button class="btn-outline" onclick="saveDraft()">💾 Save Draft</button>
+            <button class="btn-primary" onclick="publishJD()">✅ Publish JD</button>
+          </div>
+        </div>
+
+        <!-- JD LIST -->
+        <div>
+          <div class="jd-list-card">
+            <div class="jd-list-hd">
+              <span class="jd-list-title">Active Job Descriptions</span>
+              <div style="display:flex;gap:6px">
+                <input style="border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:11px;font-family:var(--font);outline:none;background:var(--bg)" placeholder="Search JDs…">
+              </div>
+            </div>
+            <div id="jd-list">
+              <div class="jd-row">
+                <div class="jd-num">1</div>
+                <div style="flex:1">
+                  <div class="jd-title-text">React Developer</div>
+                  <div class="jd-meta">Engineering · Full-time · 3-5 yrs · Gurugram</div>
+                </div>
+                <span class="badge b-green">Open</span>
+                <div class="jd-actions">
+                  <button class="act-btn ab-view btn-sm" onclick="viewJD(this)">View</button>
+                  <button class="act-btn ab-shortlist btn-sm" onclick="uploadForJD('React Developer')">Resume</button>
+                </div>
+              </div>
+              <div class="jd-row">
+                <div class="jd-num">2</div>
+                <div style="flex:1">
+                  <div class="jd-title-text">HR Manager</div>
+                  <div class="jd-meta">Human Resources · Full-time · 3+ yrs · Delhi</div>
+                </div>
+                <span class="badge b-green">Open</span>
+                <div class="jd-actions">
+                  <button class="act-btn ab-view btn-sm">View</button>
+                  <button class="act-btn ab-shortlist btn-sm" onclick="uploadForJD('HR Manager')">Resume</button>
+                </div>
+              </div>
+              <div class="jd-row">
+                <div class="jd-num">3</div>
+                <div style="flex:1">
+                  <div class="jd-title-text">Finance Analyst</div>
+                  <div class="jd-meta">Finance · Full-time · 2+ yrs · Gurugram</div>
+                </div>
+                <span class="badge b-amber">Draft</span>
+                <div class="jd-actions">
+                  <button class="act-btn ab-view btn-sm">Edit</button>
+                  <button class="act-btn ab-interview btn-sm">Publish</button>
+                </div>
+              </div>
+              <div class="jd-row">
+                <div class="jd-num">4</div>
+                <div style="flex:1">
+                  <div class="jd-title-text">Logistics Coordinator</div>
+                  <div class="jd-meta">Operations · Full-time · 1+ yr · Noida</div>
+                </div>
+                <span class="badge b-green">Open</span>
+                <div class="jd-actions">
+                  <button class="act-btn ab-view btn-sm">View</button>
+                  <button class="act-btn ab-shortlist btn-sm">Resume</button>
+                </div>
+              </div>
+              <div class="jd-row">
+                <div class="jd-num">5</div>
+                <div style="flex:1">
+                  <div class="jd-title-text">Warehouse Supervisor</div>
+                  <div class="jd-meta">WMS · Full-time · 3+ yrs · Manesar</div>
+                </div>
+                <span class="badge b-red">Closed</span>
+                <div class="jd-actions">
+                  <button class="act-btn ab-view btn-sm">View</button>
+                  <button class="act-btn ab-view btn-sm">Reopen</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- JD Stats -->
+          <div class="grid-4" style="margin-top:12px;gap:10px;">
+            <div class="kpi-mini" style="padding:12px 14px">
+              <div class="kpi-mini-lbl">Total JDs</div>
+              <div class="kpi-mini-val">5</div>
+            </div>
+            <div class="kpi-mini" style="padding:12px 14px">
+              <div class="kpi-mini-lbl">Open</div>
+              <div class="kpi-mini-val" style="color:var(--green)">3</div>
+            </div>
+            <div class="kpi-mini" style="padding:12px 14px">
+              <div class="kpi-mini-lbl">Applicants</div>
+              <div class="kpi-mini-val" style="color:var(--blue)">43</div>
+            </div>
+            <div class="kpi-mini" style="padding:12px 14px">
+              <div class="kpi-mini-lbl">Avg. Days Open</div>
+              <div class="kpi-mini-val" style="color:var(--amber)">18</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ TAB 2: UPLOAD RESUME ══════════════ -->
+    <div class="subpage" id="sp-resume">
+
+      <div class="jd-select-row">
+        <span class="jd-select-lbl">🎯 Comparing against JD:</span>
+        <select id="resume-jd-select">
+          <option>React Developer — Engineering</option>
+          <option>HR Manager — Human Resources</option>
+          <option>Logistics Coordinator — Operations</option>
+        </select>
+        <span style="font-size:11px;color:var(--muted)">AI will score resumes against this job description</span>
+      </div>
+
+      <!-- UPLOAD ZONE -->
+      <div class="upload-zone" id="upload-zone" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropFiles(event)" onclick="document.getElementById('file-input').click()">
+        <input type="file" id="file-input" multiple accept=".pdf,.doc,.docx" style="display:none" onchange="handleFiles(event)">
+        <div class="upload-ico">📄</div>
+        <div class="upload-title">Drop PDF resumes here or click to browse</div>
+        <div class="upload-sub">Upload multiple resumes at once — AI will compare all against the selected JD</div>
+        <button class="btn-primary" onclick="event.stopPropagation()">📂 Browse Files</button>
+        <div class="upload-formats">Supported formats: PDF, DOC, DOCX · Max 10MB per file</div>
+      </div>
+
+      <!-- UPLOADED FILES -->
+      <div class="uploaded-files" id="uploaded-files">
+        <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Uploaded Files (3)</div>
+        <div class="uploaded-file-row">
+          <span class="file-ico">📄</span>
+          <span class="file-name">Amit_Kumar_Resume.pdf</span>
+          <span class="file-size">245 KB</span>
+          <span class="file-status fs-done">✓ AI Scored</span>
+          <span class="file-remove" onclick="removeFile(this)">×</span>
+        </div>
+        <div class="uploaded-file-row">
+          <span class="file-ico">📄</span>
+          <span class="file-name">Priya_Sharma_CV.pdf</span>
+          <span class="file-size">189 KB</span>
+          <span class="file-status fs-done">✓ AI Scored</span>
+          <span class="file-remove" onclick="removeFile(this)">×</span>
+        </div>
+        <div class="uploaded-file-row">
+          <span class="file-ico">📄</span>
+          <span class="file-name">Rohit_Verma_Resume.docx</span>
+          <span class="file-size">312 KB</span>
+          <span class="file-status fs-done">✓ AI Scored</span>
+          <span class="file-remove" onclick="removeFile(this)">×</span>
+        </div>
+      </div>
+
+      <!-- COMPARE BUTTON -->
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;padding:14px 18px;background:var(--card);border:1px solid var(--border);border-radius:10px;">
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:600;color:var(--text)">Ready to compare 3 resumes against React Developer JD</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">AI will extract skills, score experience fit, and rank candidates automatically</div>
+        </div>
+        <button class="btn-primary" onclick="runAICompare()">🤖 Run AI Comparison</button>
+      </div>
+
+      <!-- RESULTS -->
+      <div style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">AI Comparison Results — React Developer</div>
+      <div class="resume-grid">
+        <div class="resume-card winner">
+          <div class="winner-tag">⭐ Best Match</div>
+          <div class="res-top">
+            <div class="res-ava" style="background:#E6F4F0;color:#0D5C46">AK</div>
+            <div><div class="res-name">Amit Kumar</div><div class="res-meta">5 yrs · React, Node.js, Python</div></div>
+          </div>
+          <div class="score-item"><div class="score-lbl"><span>Skills match</span><span style="font-weight:700;color:var(--primary)">94%</span></div><div class="score-track"><div class="score-fill" style="width:94%;background:var(--primary)"></div></div></div>
+          <div class="score-item"><div class="score-lbl"><span>Experience</span><span style="font-weight:700;color:var(--blue)">88%</span></div><div class="score-track"><div class="score-fill" style="width:88%;background:var(--blue)"></div></div></div>
+          <div class="score-item"><div class="score-lbl"><span>Culture fit</span><span style="font-weight:700;color:var(--purple)">82%</span></div><div class="score-track"><div class="score-fill" style="width:82%;background:var(--purple)"></div></div></div>
+          <div class="res-skills"><span class="skill-tag">React</span><span class="skill-tag">Node.js</span><span class="skill-tag">Python</span><span class="skill-tag">AWS</span></div>
+          <div style="display:flex;gap:6px;margin-top:12px">
+            <button class="act-btn ab-shortlist btn-sm" onclick="shortlistCandidate('Amit Kumar',this)">✓ Shortlist</button>
+            <button class="act-btn ab-interview btn-sm" onclick="showTab('interview')">📅 Schedule</button>
+          </div>
+        </div>
+        <div class="resume-card">
+          <div class="res-top">
+            <div class="res-ava" style="background:#EFF6FF;color:#1D4ED8">PS</div>
+            <div><div class="res-name">Priya Sharma</div><div class="res-meta">3 yrs · React, Angular, JS</div></div>
+          </div>
+          <div class="score-item"><div class="score-lbl"><span>Skills match</span><span style="font-weight:700;color:var(--primary)">76%</span></div><div class="score-track"><div class="score-fill" style="width:76%;background:var(--primary)"></div></div></div>
+          <div class="score-item"><div class="score-lbl"><span>Experience</span><span style="font-weight:700;color:var(--blue)">65%</span></div><div class="score-track"><div class="score-fill" style="width:65%;background:var(--blue)"></div></div></div>
+          <div class="score-item"><div class="score-lbl"><span>Culture fit</span><span style="font-weight:700;color:var(--purple)">79%</span></div><div class="score-track"><div class="score-fill" style="width:79%;background:var(--purple)"></div></div></div>
+          <div class="res-skills"><span class="skill-tag">React</span><span class="skill-tag">Angular</span><span class="skill-tag">TypeScript</span></div>
+          <div style="display:flex;gap:6px;margin-top:12px">
+            <button class="act-btn ab-shortlist btn-sm" onclick="shortlistCandidate('Priya Sharma',this)">✓ Shortlist</button>
+            <button class="act-btn ab-reject btn-sm" onclick="rejectCandidate(this)">✗ Reject</button>
+          </div>
+        </div>
+        <div class="resume-card">
+          <div class="res-top">
+            <div class="res-ava" style="background:#F5F3FF;color:#7C3AED">RV</div>
+            <div><div class="res-name">Rohit Verma</div><div class="res-meta">4 yrs · Vue, React, Docker</div></div>
+          </div>
+          <div class="score-item"><div class="score-lbl"><span>Skills match</span><span style="font-weight:700;color:var(--primary)">71%</span></div><div class="score-track"><div class="score-fill" style="width:71%;background:var(--primary)"></div></div></div>
+          <div class="score-item"><div class="score-lbl"><span>Experience</span><span style="font-weight:700;color:var(--blue)">80%</span></div><div class="score-track"><div class="score-fill" style="width:80%;background:var(--blue)"></div></div></div>
+          <div class="score-item"><div class="score-lbl"><span>Culture fit</span><span style="font-weight:700;color:var(--purple)">68%</span></div><div class="score-track"><div class="score-fill" style="width:68%;background:var(--purple)"></div></div></div>
+          <div class="res-skills"><span class="skill-tag">Vue.js</span><span class="skill-tag">React</span><span class="skill-tag">Docker</span></div>
+          <div style="display:flex;gap:6px;margin-top:12px">
+            <button class="act-btn ab-shortlist btn-sm" onclick="shortlistCandidate('Rohit Verma',this)">✓ Shortlist</button>
+            <button class="act-btn ab-reject btn-sm" onclick="rejectCandidate(this)">✗ Reject</button>
+          </div>
+        </div>
+      </div>
+      <div class="ai-verdict-box">🤖 <strong>AI Verdict:</strong> Amit Kumar is the strongest match at 94% skill alignment with the React Developer JD. Priya Sharma shows strong culture fit and growth potential. Recommend scheduling Amit for a technical round first, followed by Priya for HR round.</div>
+    </div>
+
+    <!-- ══════════════ TAB 3: SHORTLIST ══════════════ -->
+    <div class="subpage" id="sp-shortlist">
+      <div class="filter-bar">
+        <span class="filter-lbl">Filter by:</span>
+        <select onchange="filterTable(this)">
+          <option value="">All JDs</option>
+          <option>React Developer</option>
+          <option>HR Manager</option>
+          <option>Logistics Coordinator</option>
+        </select>
+        <select onchange="filterStatus(this)">
+          <option value="">All Status</option>
+          <option>Pending Review</option>
+          <option>Shortlisted</option>
+          <option>Rejected</option>
+        </select>
+        <select>
+          <option>All Scores</option>
+          <option>Above 80%</option>
+          <option>Above 70%</option>
+          <option>Above 60%</option>
+        </select>
+        <input placeholder="🔍 Search candidate…">
+        <div class="filter-spacer"></div>
+        <button class="btn-primary btn-sm" onclick="showTab('interview')">📅 Schedule Selected</button>
+        <button class="btn-outline btn-sm">⬇ Export CSV</button>
+      </div>
+
+      <div class="cand-table">
+        <div class="ct-hd">
+          <span style="font-size:13px;font-weight:600;color:var(--text)">All Candidates <span style="color:var(--muted);font-weight:400;font-size:12px">(8 total)</span></span>
+          <button class="btn-primary btn-sm" onclick="showModal('schedule-modal')">🤖 AI Re-rank All</button>
+        </div>
+        <table class="sl-tbl">
+          <thead>
+            <tr><th><input type="checkbox"></th><th>#</th><th>Candidate</th><th>Applied For</th><th>AI Score</th><th>Skills</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="sl-tbody">
+            <tr class="row-shortlisted" id="cand-1">
+              <td><input type="checkbox" checked></td>
+              <td style="color:var(--light);font-weight:600">01</td>
+              <td><div class="cand-name">Amit Kumar</div><div class="cand-email">amit.k@email.com</div></td>
+              <td>React Developer</td>
+              <td><span class="score-pill sp-high">● 94%</span></td>
+              <td><span class="skill-tag">React</span> <span class="skill-tag">Node</span></td>
+              <td><span class="badge b-green">Shortlisted</span></td>
+              <td><div class="action-group">
+                <button class="act-btn ab-interview" onclick="openScheduleModal('Amit Kumar','React Developer')">📅 Schedule</button>
+                <button class="act-btn ab-view" onclick="viewResume('Amit Kumar')">View</button>
+              </div></td>
+            </tr>
+            <tr class="row-shortlisted" id="cand-2">
+              <td><input type="checkbox" checked></td>
+              <td style="color:var(--light);font-weight:600">02</td>
+              <td><div class="cand-name">Sneha Patel</div><div class="cand-email">sneha.p@email.com</div></td>
+              <td>HR Manager</td>
+              <td><span class="score-pill sp-high">● 89%</span></td>
+              <td><span class="skill-tag">HRIS</span> <span class="skill-tag">L&D</span></td>
+              <td><span class="badge b-green">Shortlisted</span></td>
+              <td><div class="action-group">
+                <button class="act-btn ab-interview" onclick="openScheduleModal('Sneha Patel','HR Manager')">📅 Schedule</button>
+                <button class="act-btn ab-view">View</button>
+              </div></td>
+            </tr>
+            <tr id="cand-3">
+              <td><input type="checkbox"></td>
+              <td style="color:var(--light);font-weight:600">03</td>
+              <td><div class="cand-name">Priya Sharma</div><div class="cand-email">priya.s@email.com</div></td>
+              <td>React Developer</td>
+              <td><span class="score-pill sp-mid">● 76%</span></td>
+              <td><span class="skill-tag">Angular</span> <span class="skill-tag">TS</span></td>
+              <td><span class="badge b-blue">In Review</span></td>
+              <td><div class="action-group">
+                <button class="act-btn ab-shortlist" onclick="markShortlisted('cand-3',this)">✓ Shortlist</button>
+                <button class="act-btn ab-reject" onclick="markRejected('cand-3',this)">✗ Reject</button>
+              </div></td>
+            </tr>
+            <tr id="cand-4">
+              <td><input type="checkbox"></td>
+              <td style="color:var(--light);font-weight:600">04</td>
+              <td><div class="cand-name">Karan Mehta</div><div class="cand-email">karan.m@email.com</div></td>
+              <td>Finance Analyst</td>
+              <td><span class="score-pill sp-mid">● 74%</span></td>
+              <td><span class="skill-tag">Excel</span> <span class="skill-tag">SAP</span></td>
+              <td><span class="badge b-amber">Pending</span></td>
+              <td><div class="action-group">
+                <button class="act-btn ab-shortlist" onclick="markShortlisted('cand-4',this)">✓ Shortlist</button>
+                <button class="act-btn ab-reject" onclick="markRejected('cand-4',this)">✗ Reject</button>
+              </div></td>
+            </tr>
+            <tr id="cand-5">
+              <td><input type="checkbox"></td>
+              <td style="color:var(--light);font-weight:600">05</td>
+              <td><div class="cand-name">Rohit Verma</div><div class="cand-email">rohit.v@email.com</div></td>
+              <td>React Developer</td>
+              <td><span class="score-pill sp-mid">● 71%</span></td>
+              <td><span class="skill-tag">Vue</span> <span class="skill-tag">Docker</span></td>
+              <td><span class="badge b-amber">Pending</span></td>
+              <td><div class="action-group">
+                <button class="act-btn ab-shortlist" onclick="markShortlisted('cand-5',this)">✓ Shortlist</button>
+                <button class="act-btn ab-reject" onclick="markRejected('cand-5',this)">✗ Reject</button>
+              </div></td>
+            </tr>
+            <tr class="row-rejected" id="cand-6">
+              <td><input type="checkbox"></td>
+              <td style="color:var(--light);font-weight:600">06</td>
+              <td><div class="cand-name">Neha Singh</div><div class="cand-email">neha.s@email.com</div></td>
+              <td>React Developer</td>
+              <td><span class="score-pill sp-low">● 52%</span></td>
+              <td><span class="skill-tag">jQuery</span></td>
+              <td><span class="badge b-red">Rejected</span></td>
+              <td><div class="action-group">
+                <button class="act-btn ab-view">View</button>
+                <button class="act-btn ab-shortlist" onclick="markShortlisted('cand-6',this)">Reconsider</button>
+              </div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════════════ TAB 4: INTERVIEW SCHEDULE ══════════════ -->
+    <div class="subpage" id="sp-interview">
+      <div class="int-layout">
+
+        <!-- SCHEDULE FORM -->
+        <div>
+          <div class="int-form-card" style="margin-bottom:14px">
+            <div class="int-form-hd">
+              <h3>📅 Schedule New Interview</h3>
+            </div>
+            <div class="int-form-body">
+              <div class="form-group" style="margin-bottom:12px">
+                <label>Select Candidate *</label>
+                <select id="int-candidate">
+                  <option>Amit Kumar — React Developer</option>
+                  <option>Sneha Patel — HR Manager</option>
+                  <option>Priya Sharma — React Developer</option>
+                  <option>Karan Mehta — Finance Analyst</option>
+                </select>
+              </div>
+              <div class="form-row" style="margin-bottom:12px">
+                <div class="form-group">
+                  <label>Interview Date *</label>
+                  <input type="date" id="int-date" value="2026-05-29">
+                </div>
+                <div class="form-group">
+                  <label>Interview Time *</label>
+                  <input type="time" id="int-time" value="10:30">
+                </div>
+              </div>
+              <div class="form-row" style="margin-bottom:12px">
+                <div class="form-group">
+                  <label>Interview Round</label>
+                  <select id="int-round">
+                    <option>Technical Round</option>
+                    <option>HR Round</option>
+                    <option>Final Round</option>
+                    <option>Aptitude Test</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Interview Mode</label>
+                  <select id="int-mode">
+                    <option>Zoom (Online)</option>
+                    <option>Office (In-person)</option>
+                    <option>Phone Call</option>
+                    <option>Google Meet</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:12px">
+                <label>Interviewer</label>
+                <select id="int-interviewer">
+                  <option>Saurabh Saraswat (Admin)</option>
+                  <option>Priya Sharma (HR Manager)</option>
+                  <option>Tech Lead — Engineering</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0">
+                <label>Notes (optional)</label>
+                <textarea id="int-notes" style="min-height:60px" placeholder="Any specific topics to cover, documents to bring…"></textarea>
+              </div>
+            </div>
+            <div class="form-footer">
+              <button class="btn-outline" onclick="clearIntForm()">Clear</button>
+              <button class="btn-primary" onclick="scheduleInterview()">📅 Schedule Interview</button>
+            </div>
+          </div>
+
+          <!-- STATS -->
+          <div class="grid-2" style="gap:10px">
+            <div class="kpi-mini"><div class="kpi-mini-lbl">This week</div><div class="kpi-mini-val" style="color:var(--blue)">6</div><div class="kpi-mini-sub" style="color:var(--muted)">Interviews scheduled</div></div>
+            <div class="kpi-mini"><div class="kpi-mini-lbl">Offers extended</div><div class="kpi-mini-val" style="color:var(--green)">2</div><div class="kpi-mini-sub" style="color:var(--muted)">Pending acceptance</div></div>
+            <div class="kpi-mini"><div class="kpi-mini-lbl">Completed</div><div class="kpi-mini-val">4</div><div class="kpi-mini-sub" style="color:var(--muted)">This month</div></div>
+            <div class="kpi-mini"><div class="kpi-mini-lbl">No-shows</div><div class="kpi-mini-val" style="color:var(--red)">1</div><div class="kpi-mini-sub" style="color:var(--muted)">This month</div></div>
+          </div>
+        </div>
+
+        <!-- CALENDAR + LIST -->
+        <div>
+          <div class="int-calendar">
+            <div class="cal-hd">
+              <span class="cal-title">May 2026</span>
+              <div style="display:flex;gap:6px;align-items:center">
+                <button class="btn-outline btn-sm">Today</button>
+                <div class="cal-nav">
+                  <div class="cal-nav-btn">◀</div>
+                  <div class="cal-nav-btn">▶</div>
+                </div>
+              </div>
+            </div>
+            <div class="cal-grid">
+              <div class="cal-day-hdr">MON</div><div class="cal-day-hdr">TUE</div><div class="cal-day-hdr">WED</div><div class="cal-day-hdr">THU</div><div class="cal-day-hdr">FRI</div><div class="cal-day-hdr">SAT</div><div class="cal-day-hdr">SUN</div>
+              <div class="cal-day other-month">27</div><div class="cal-day other-month">28</div><div class="cal-day other-month">29</div><div class="cal-day other-month">30</div><div class="cal-day other-month">1</div><div class="cal-day">2</div><div class="cal-day">3</div>
+              <div class="cal-day">4</div><div class="cal-day">5</div><div class="cal-day">6</div><div class="cal-day">7</div><div class="cal-day">8</div><div class="cal-day">9</div><div class="cal-day">10</div>
+              <div class="cal-day">11</div><div class="cal-day">12</div><div class="cal-day">13</div><div class="cal-day">14</div><div class="cal-day">15</div><div class="cal-day">16</div><div class="cal-day">17</div>
+              <div class="cal-day">18</div><div class="cal-day">19</div><div class="cal-day">20</div><div class="cal-day">21</div><div class="cal-day">22</div><div class="cal-day">23</div><div class="cal-day">24</div>
+              <div class="cal-day">25</div><div class="cal-day">26</div><div class="cal-day">27</div><div class="cal-day today">28</div><div class="cal-day has-int">29<div class="int-dot"></div></div><div class="cal-day has-int">30<div class="int-dot"></div></div><div class="cal-day">31</div>
+            </div>
+            <div class="int-list" id="int-list">
+              <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Upcoming Interviews</div>
+              <div class="int-item">
+                <div class="int-date-box"><div class="int-date-day">29</div><div class="int-date-mon">May</div></div>
+                <div class="int-info">
+                  <div class="int-cand">Amit Kumar</div>
+                  <div class="int-role">React Developer · Technical Round · Zoom</div>
+                  <div class="int-time">🕐 10:30 AM — Interviewer: Tech Lead</div>
+                </div>
+                <div class="int-badge"><span class="badge ib-confirmed">Confirmed</span></div>
+              </div>
+              <div class="int-item">
+                <div class="int-date-box"><div class="int-date-day">30</div><div class="int-date-mon">May</div></div>
+                <div class="int-info">
+                  <div class="int-cand">Sneha Patel</div>
+                  <div class="int-role">HR Manager · HR Round · Office</div>
+                  <div class="int-time">🕐 2:00 PM — Interviewer: Saurabh Saraswat</div>
+                </div>
+                <div class="int-badge"><span class="badge ib-pending">Pending</span></div>
+              </div>
+              <div class="int-item">
+                <div class="int-date-box" style="background:#6B7280"><div class="int-date-day">27</div><div class="int-date-mon">May</div></div>
+                <div class="int-info">
+                  <div class="int-cand">Karan Mehta</div>
+                  <div class="int-role">Finance Analyst · Aptitude Test · Office</div>
+                  <div class="int-time">🕐 11:00 AM — Completed</div>
+                </div>
+                <div class="int-badge"><span class="badge ib-done">Done</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     STATUS + REMARK MODAL
+══════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="status-modal">
+  <div class="modal" style="width:480px;">
+    <div class="modal-hd">
+      <h3 id="status-modal-title">Update Candidate Status</h3>
+      <div class="modal-close" onclick="closeModal('status-modal')">×</div>
+    </div>
+    <div class="modal-body">
+
+      <!-- Candidate info banner -->
+      <div id="status-cand-info" style="display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:12px 14px;margin-bottom:18px;">
+        <div id="status-cand-ava" style="width:38px;height:38px;border-radius:50%;background:#DBEAFE;color:#1D4ED8;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;">--</div>
+        <div>
+          <div id="status-cand-name" style="font-size:13px;font-weight:600;color:var(--text);">Candidate Name</div>
+          <div id="status-cand-role" style="font-size:11px;color:var(--muted);margin-top:1px;">Role · Current Status</div>
+        </div>
+        <div id="status-current-badge" style="margin-left:auto;"></div>
+      </div>
+
+      <!-- Status selector -->
+      <div class="form-group" style="margin-bottom:14px;">
+        <label style="display:block;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Change Status To *</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;" id="status-options">
+          <div class="status-opt" data-val="Pending" onclick="selectStatus(this)" style="border:2px solid var(--border);border-radius:8px;padding:10px 8px;text-align:center;cursor:pointer;transition:all .15s;">
+            <div style="font-size:16px;margin-bottom:4px;">⏳</div>
+            <div style="font-size:11px;font-weight:600;color:var(--amber);">Pending</div>
+            <div style="font-size:9px;color:var(--muted);margin-top:2px;">Under review</div>
+          </div>
+          <div class="status-opt" data-val="Shortlisted" onclick="selectStatus(this)" style="border:2px solid var(--border);border-radius:8px;padding:10px 8px;text-align:center;cursor:pointer;transition:all .15s;">
+            <div style="font-size:16px;margin-bottom:4px;">⭐</div>
+            <div style="font-size:11px;font-weight:600;color:var(--green);">Shortlisted</div>
+            <div style="font-size:9px;color:var(--muted);margin-top:2px;">Move to interview</div>
+          </div>
+          <div class="status-opt" data-val="On Hold" onclick="selectStatus(this)" style="border:2px solid var(--border);border-radius:8px;padding:10px 8px;text-align:center;cursor:pointer;transition:all .15s;">
+            <div style="font-size:16px;margin-bottom:4px;">⏸️</div>
+            <div style="font-size:11px;font-weight:600;color:var(--blue);">On Hold</div>
+            <div style="font-size:9px;color:var(--muted);margin-top:2px;">Temporarily paused</div>
+          </div>
+          <div class="status-opt" data-val="In Review" onclick="selectStatus(this)" style="border:2px solid var(--border);border-radius:8px;padding:10px 8px;text-align:center;cursor:pointer;transition:all .15s;">
+            <div style="font-size:16px;margin-bottom:4px;">🔍</div>
+            <div style="font-size:11px;font-weight:600;color:var(--purple);">In Review</div>
+            <div style="font-size:9px;color:var(--muted);margin-top:2px;">Being evaluated</div>
+          </div>
+          <div class="status-opt" data-val="Selected" onclick="selectStatus(this)" style="border:2px solid var(--border);border-radius:8px;padding:10px 8px;text-align:center;cursor:pointer;transition:all .15s;">
+            <div style="font-size:16px;margin-bottom:4px;">✅</div>
+            <div style="font-size:11px;font-weight:600;color:#0D5C46;">Selected</div>
+            <div style="font-size:9px;color:var(--muted);margin-top:2px;">Offer to be made</div>
+          </div>
+          <div class="status-opt" data-val="Rejected" onclick="selectStatus(this)" style="border:2px solid var(--border);border-radius:8px;padding:10px 8px;text-align:center;cursor:pointer;transition:all .15s;">
+            <div style="font-size:16px;margin-bottom:4px;">❌</div>
+            <div style="font-size:11px;font-weight:600;color:var(--red);">Rejected</div>
+            <div style="font-size:9px;color:var(--muted);margin-top:2px;">Not moving forward</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Remark / Notes -->
+      <div class="form-group" style="margin-bottom:14px;">
+        <label style="display:block;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Remark / Notes *</label>
+        <textarea id="status-remark" placeholder="Write your remark here — e.g. 'Strong technical skills, good communication, recommend for technical round'…" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:13px;font-family:var(--font);outline:none;background:var(--bg);resize:vertical;min-height:90px;line-height:1.6;transition:border .15s;" onfocus="this.style.borderColor='#1D9E75'" onblur="this.style.borderColor='var(--border)'"></textarea>
+      </div>
+
+      <!-- Updated by + timestamp -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="form-group">
+          <label style="display:block;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Updated By</label>
+          <select id="status-updated-by" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;font-family:var(--font);outline:none;background:var(--bg);">
+            <option>Saurabh Saraswat (Admin)</option>
+            <option>Priya Sharma (HR Manager)</option>
+            <option>Rahul Verma (HR)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label style="display:block;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Date &amp; Time</label>
+          <input type="text" id="status-datetime" readonly style="width:100%;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;font-family:var(--font);outline:none;background:#F9FAFB;color:var(--muted);">
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal('status-modal')">Cancel</button>
+      <button class="btn-primary" id="status-save-btn" onclick="saveStatus()" style="min-width:140px;">💾 Save Status</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCHEDULE MODAL -->
+<div class="modal-overlay" id="schedule-modal">
+  <div class="modal">
+    <div class="modal-hd">
+      <h3>📅 Quick Schedule Interview</h3>
+      <div class="modal-close" onclick="closeModal('schedule-modal')">×</div>
+    </div>
+    <div class="modal-body">
+      <div id="modal-candidate-info" style="background:var(--primary-light);border-radius:8px;padding:12px;margin-bottom:16px;font-size:12px;color:var(--primary);font-weight:500"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Date</label><input type="date" id="sch-date" value="2026-05-29"></div>
+        <div class="form-group"><label>Time</label><input type="time" id="sch-time" value="10:00"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Round</label><select id="sch-round"><option>Technical Round</option><option>HR Round</option><option>Final Round</option></select></div>
+        <div class="form-group"><label>Mode</label><select id="sch-mode"><option>Zoom</option><option>Office</option><option>Phone</option></select></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal('schedule-modal')">Cancel</button>
+      <button class="btn-primary" onclick="confirmSchedule()">✅ Confirm Schedule</button>
+    </div>
+  </div>
+</div>
+
+<!-- REMARK HISTORY MODAL -->
+<div class="modal-overlay" id="history-modal">
+  <div class="modal" style="width:520px;">
+    <div class="modal-hd">
+      <h3>📋 Remark History — <span id="history-cand-name"></span></h3>
+      <div class="modal-close" onclick="closeModal('history-modal')">×</div>
+    </div>
+    <div class="modal-body" id="history-body" style="max-height:380px;overflow-y:auto;">
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal('history-modal')">Close</button>
+      <button class="btn-primary" onclick="closeModal('history-modal');openStatusModal(currentHistoryRow)">✏️ Update Status</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ─── STATE ─── */
+let currentStatusRow = null;
+let currentHistoryRow = null;
+let selectedStatus    = null;
+const remarkHistory   = {}; // rowId → [{status, remark, by, time}]
+
+const STATUS_CONFIG = {
+  'Pending':     { badge:'b-amber',  bg:'#FEF3C7', color:'#92400E', icon:'⏳' },
+  'Shortlisted': { badge:'b-green',  bg:'#DCFCE7', color:'#166534', icon:'⭐' },
+  'On Hold':     { badge:'b-blue',   bg:'#DBEAFE', color:'#1D4ED8', icon:'⏸️' },
+  'In Review':   { badge:'b-purple', bg:'#EDE9FE', color:'#5B21B6', icon:'🔍' },
+  'Selected':    { badge:'b-green',  bg:'#D1FAE5', color:'#065F46', icon:'✅' },
+  'Rejected':    { badge:'b-red',    bg:'#FEE2E2', color:'#991B1B', icon:'❌' },
+};
+
+const subtitles = {
+  'jd':        'Job Descriptions · Add, manage, track open positions',
+  'resume':    'Upload Resumes · AI scores and ranks against selected JD',
+  'shortlist': 'Shortlist Candidates · Review AI scores, update status with remarks',
+  'interview': 'Interview Schedule · Book slots, track confirmations'
+};
+
+/* ─── TABS ─── */
+function showTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.subpage').forEach(s => s.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  document.getElementById('sp-' + id).classList.add('active');
+  document.getElementById('tab-subtitle').textContent = subtitles[id] || '';
+}
+
+/* ─── TOAST ─── */
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type + ' show';
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+/* ─── MODAL ─── */
+function showModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+/* ─── OPEN STATUS MODAL ─── */
+function openStatusModal(rowId, defaultStatus) {
+  currentStatusRow = rowId;
+  selectedStatus = null;
+
+  const row = document.getElementById(rowId);
+  if (!row) return;
+  const tds = row.querySelectorAll('td');
+  const nameEl  = row.querySelector('.cand-name');
+  const emailEl = row.querySelector('.cand-email');
+  const roleEl  = tds[3];
+  const statEl  = tds[6];
+
+  const name  = nameEl  ? nameEl.textContent  : 'Candidate';
+  const email = emailEl ? emailEl.textContent : '';
+  const role  = roleEl  ? roleEl.textContent  : '';
+  const cur   = statEl  ? statEl.textContent.trim() : '';
+  const initials = name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+
+  document.getElementById('status-cand-name').textContent = name;
+  document.getElementById('status-cand-role').textContent = role + (email ? ' · ' + email : '');
+  document.getElementById('status-cand-ava').textContent  = initials;
+  document.getElementById('status-remark').value = '';
+  document.getElementById('status-datetime').value = new Date().toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+
+  const cfg = STATUS_CONFIG[cur] || {};
+  document.getElementById('status-current-badge').innerHTML =
+    `<span style="font-size:10px;padding:3px 10px;border-radius:20px;font-weight:700;background:${cfg.bg||'#F3F4F6'};color:${cfg.color||'#374151'};">${cfg.icon||''} ${cur}</span>`;
+
+  /* reset option highlights */
+  document.querySelectorAll('.status-opt').forEach(o => {
+    o.style.borderColor = 'var(--border)';
+    o.style.background  = 'var(--card)';
+  });
+
+  /* pre-select if defaultStatus passed */
+  if (defaultStatus) {
+    const opt = document.querySelector(`.status-opt[data-val="${defaultStatus}"]`);
+    if (opt) selectStatus(opt);
+  }
+
+  document.getElementById('status-modal-title').textContent = '✏️ Update Status — ' + name;
+  showModal('status-modal');
+}
+
+/* ─── SELECT STATUS OPTION ─── */
+function selectStatus(el) {
+  document.querySelectorAll('.status-opt').forEach(o => {
+    o.style.borderColor = 'var(--border)';
+    o.style.background  = 'var(--card)';
+  });
+  el.style.borderColor = '#1D9E75';
+  el.style.background  = '#E6F4F0';
+  selectedStatus = el.dataset.val;
+}
+
+/* ─── SAVE STATUS ─── */
+function saveStatus() {
+  if (!selectedStatus) { showToast('Please select a status', 'error'); return; }
+  const remark = document.getElementById('status-remark').value.trim();
+  if (!remark)  { showToast('Please enter a remark / note', 'error'); return; }
+
+  const rowId  = currentStatusRow;
+  const row    = document.getElementById(rowId);
+  if (!row) return;
+
+  const tds    = row.querySelectorAll('td');
+  const name   = row.querySelector('.cand-name')?.textContent || 'Candidate';
+  const by     = document.getElementById('status-updated-by').value;
+  const time   = document.getElementById('status-datetime').value;
+  const cfg    = STATUS_CONFIG[selectedStatus] || {};
+
+  /* update status cell */
+  tds[6].innerHTML = `<span style="font-size:9px;padding:3px 9px;border-radius:20px;font-weight:700;background:${cfg.bg};color:${cfg.color};">${cfg.icon} ${selectedStatus}</span>`;
+
+  /* update row background */
+  if (selectedStatus === 'Shortlisted' || selectedStatus === 'Selected') {
+    row.style.background = '#F0FDF4';
+  } else if (selectedStatus === 'Rejected') {
+    row.style.background = '#FEF2F2';
+    row.style.opacity    = '0.75';
+  } else if (selectedStatus === 'On Hold') {
+    row.style.background = '#EFF6FF';
+    row.style.opacity    = '1';
+  } else {
+    row.style.background = '';
+    row.style.opacity    = '1';
+  }
+
+  /* update action buttons */
+  let actionHTML = '';
+  if (selectedStatus === 'Shortlisted' || selectedStatus === 'Selected') {
+    const role = tds[3]?.textContent || '';
+    actionHTML = `<div class="action-group">
+      <button class="act-btn ab-interview" onclick="openScheduleModal('${name}','${role}')">📅 Schedule</button>
+      <button class="act-btn ab-view" onclick="openStatusModal('${rowId}')">✏️ Status</button>
+      <button class="act-btn ab-view" onclick="showHistory('${rowId}','${name}')">📋 History</button>
+    </div>`;
+  } else if (selectedStatus === 'Rejected') {
+    actionHTML = `<div class="action-group">
+      <button class="act-btn ab-view" onclick="showHistory('${rowId}','${name}')">📋 History</button>
+      <button class="act-btn ab-shortlist" onclick="openStatusModal('${rowId}','Pending')">↩ Reconsider</button>
+    </div>`;
+  } else {
+    actionHTML = `<div class="action-group">
+      <button class="act-btn ab-shortlist" onclick="openStatusModal('${rowId}','Shortlisted')">✓ Shortlist</button>
+      <button class="act-btn ab-reject"    onclick="openStatusModal('${rowId}','Rejected')">✗ Reject</button>
+      <button class="act-btn ab-view"      onclick="openStatusModal('${rowId}')">✏️ Status</button>
+      <button class="act-btn ab-view"      onclick="showHistory('${rowId}','${name}')">📋</button>
+    </div>`;
+  }
+  tds[7].innerHTML = actionHTML;
+
+  /* save to history */
+  if (!remarkHistory[rowId]) remarkHistory[rowId] = [];
+  remarkHistory[rowId].unshift({ status: selectedStatus, remark, by, time, icon: cfg.icon, bg: cfg.bg, color: cfg.color });
+
+  closeModal('status-modal');
+  showToast(`${cfg.icon} ${name} → ${selectedStatus} · Remark saved`);
+}
+
+/* ─── SHOW REMARK HISTORY ─── */
+function showHistory(rowId, name) {
+  currentHistoryRow = rowId;
+  document.getElementById('history-cand-name').textContent = name;
+  const hist = remarkHistory[rowId] || [];
+  const body = document.getElementById('history-body');
+
+  if (!hist.length) {
+    body.innerHTML = `<div style="text-align:center;padding:40px;color:var(--muted);font-size:13px;">No remarks recorded yet.<br><br><button class="btn-primary btn-sm" onclick="closeModal('history-modal');openStatusModal('${rowId}')">✏️ Add First Remark</button></div>`;
+  } else {
+    body.innerHTML = hist.map((h, i) => `
+      <div style="display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #F9FAFB;">
+        <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;">
+          <div style="width:32px;height:32px;border-radius:50%;background:${h.bg};display:flex;align-items:center;justify-content:center;font-size:14px;">${h.icon}</div>
+          ${i < hist.length-1 ? '<div style="width:2px;flex:1;background:var(--border);min-height:16px;"></div>' : ''}
+        </div>
+        <div style="flex:1;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+            <span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px;background:${h.bg};color:${h.color};">${h.status}</span>
+            <span style="font-size:10px;color:var(--muted);">${h.time}</span>
+          </div>
+          <div style="font-size:13px;color:var(--text);line-height:1.6;margin-bottom:4px;">"${h.remark}"</div>
+          <div style="font-size:11px;color:var(--muted);">— ${h.by}</div>
+        </div>
+      </div>`).join('');
+  }
+  showModal('history-modal');
+}
+
+/* ─── SKILLS (JD FORM) ─── */
+function addSkill(e) { if(e.key==='Enter'){e.preventDefault();addSkillBtn();} }
+function addSkillBtn() {
+  const inp = document.getElementById('skill-input');
+  const val = inp.value.trim();
+  if(!val) return;
+  const chip = document.createElement('span');
+  chip.className = 'skill-chip';
+  chip.innerHTML = val + ' <span onclick="removeSkill(this)">×</span>';
+  document.getElementById('skills-tags').appendChild(chip);
+  inp.value = '';
+}
+function removeSkill(el) { el.parentElement.remove(); }
+
+function hrAddSkill(e) { if(e.key==='Enter'){e.preventDefault();hrAddSkillBtn();} }
+function hrAddSkillBtn() {
+  const inp = document.getElementById('hr-skill-input');
+  const val = inp.value.trim();
+  if(!val) return;
+  const wrap = document.getElementById('hr-skills-tags');
+  const chip = document.createElement('span');
+  chip.style.cssText = 'display:inline-flex;align-items:center;gap:4px;background:#E6F4F0;color:#0D5C46;border:1px solid #A7F3D0;border-radius:20px;padding:3px 9px;font-size:11px;';
+  chip.innerHTML = val + ' <span onclick="this.parentElement.remove()" style="cursor:pointer;opacity:.6">×</span>';
+  wrap.appendChild(chip);
+  inp.value = '';
+}
+
+/* ─── JD FORM ─── */
+function publishJD() {
+  const title = document.getElementById('jd-title').value.trim();
+  if(!title){showToast('Please enter a job title','error');return;}
+  const dept = document.getElementById('jd-dept').value;
+  if(!dept){showToast('Please select a department','error');return;}
+  const list = document.getElementById('jd-list');
+  const num  = list.querySelectorAll('.jd-row').length + 1;
+  const row  = document.createElement('div');
+  row.className = 'jd-row';
+  row.innerHTML = `<div class="jd-num">${num}</div><div style="flex:1"><div class="jd-title-text">${title}</div><div class="jd-meta">${dept} · ${document.getElementById('jd-type').value} · ${document.getElementById('jd-exp').value}</div></div><span class="badge b-green">Open</span><div class="jd-actions"><button class="act-btn ab-view btn-sm">View</button><button class="act-btn ab-shortlist btn-sm">Resume</button></div>`;
+  list.appendChild(row);
+  showToast('✅ JD "' + title + '" published!');
+  clearForm();
+}
+function saveDraft() { showToast('💾 Draft saved: ' + (document.getElementById('jd-title').value.trim() || 'Untitled')); }
+function clearForm() {
+  ['jd-title','jd-loc','jd-salary','jd-desc','jd-req','skill-input'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.value = '';
+  });
+}
+function hrPublishJD() { publishJD(); }
+function hrSaveDraft() { saveDraft(); }
+function uploadForJD(jdName) { showTab('resume'); showToast('Switched to Upload Resume for: ' + jdName); }
+
+/* ─── UPLOAD / FILE ─── */
+function dragOver(e)  { e.preventDefault(); document.getElementById('upload-zone').classList.add('dragover'); }
+function dragLeave()  { document.getElementById('upload-zone').classList.remove('dragover'); }
+function dropFiles(e) { e.preventDefault(); document.getElementById('upload-zone').classList.remove('dragover'); showToast('📄 Files dropped — processing…'); }
+function handleFiles(e) { if(e.target.files.length) showToast('📄 ' + e.target.files.length + ' file(s) uploaded'); }
+function hrHandleFiles(e) { handleFiles(e); }
+function removeFile(el) { el.closest('.uploaded-file-row').remove(); }
+function runAICompare() { showToast('🤖 AI comparing resumes… (demo mode)'); }
+
+/* ─── RESUME CARD BUTTONS ─── */
+function shortlistCandidate(name, btn) {
+  btn.textContent = '✓ Shortlisted';
+  btn.style.background = '#DCFCE7';
+  btn.style.color = '#166534';
+  btn.onclick = null;
+  showToast('⭐ ' + name + ' shortlisted!');
+}
+function rejectCandidate(btn) {
+  btn.textContent = '✗ Rejected';
+  btn.style.opacity = '.5';
+  btn.onclick = null;
+  showToast('Candidate rejected', 'error');
+}
+
+/* ─── TABLE ROW STATUS (old simple shortcuts still work) ─── */
+function markShortlisted(rowId) { openStatusModal(rowId, 'Shortlisted'); }
+function markRejected(rowId)    { openStatusModal(rowId, 'Rejected'); }
+function viewResume(name) { showToast('📄 Opening resume for ' + name + '…'); }
+function viewJD()         { showToast('📋 Opening JD details…'); }
+function filterTable(sel) { showToast('🔍 Filter: ' + (sel.value || 'All JDs')); }
+function filterStatus(sel){ showToast('🔍 Status filter: ' + (sel.value || 'All')); }
+
+/* ─── SCHEDULE MODAL ─── */
+function openScheduleModal(name, role) {
+  document.getElementById('modal-candidate-info').textContent = '👤 ' + name + '  ·  ' + role;
+  showModal('schedule-modal');
+}
+function confirmSchedule() {
+  closeModal('schedule-modal');
+  showToast('📅 Interview scheduled successfully!');
+}
+
+/* ─── INTERVIEW FORM ─── */
+function scheduleInterview() {
+  const cand  = document.getElementById('int-candidate').value;
+  const date  = document.getElementById('int-date').value;
+  const time  = document.getElementById('int-time').value;
+  const round = document.getElementById('int-round').value;
+  if(!date){showToast('Please select a date','error');return;}
+  const parts = date.split('-');
+  const day   = parts[2];
+  const mons  = ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const mon   = mons[parseInt(parts[1])];
+  const list  = document.getElementById('int-list');
+  const item  = document.createElement('div');
+  item.className = 'int-item';
+  item.innerHTML = `<div class="int-date-box"><div class="int-date-day">${day}</div><div class="int-date-mon">${mon}</div></div><div class="int-info"><div class="int-cand">${cand.split('—')[0].trim()}</div><div class="int-role">${(cand.split('—')[1]||'').trim()} · ${round}</div><div class="int-time">🕐 ${time}</div></div><div class="int-badge"><span class="badge ib-pending">Pending</span></div>`;
+  list.appendChild(item);
+  showToast('📅 Interview scheduled for ' + cand.split('—')[0].trim() + '!');
+  document.getElementById('int-notes').value = '';
+}
+function clearIntForm() { document.getElementById('int-notes').value = ''; }
+
+/* ─── INIT: add Status + History buttons to existing rows ─── */
+document.addEventListener('DOMContentLoaded', () => {
+  const existingRows = [
+    {id:'cand-1', name:'Amit Kumar',   role:'React Developer', status:'Shortlisted'},
+    {id:'cand-2', name:'Sneha Patel',  role:'HR Manager',      status:'Shortlisted'},
+    {id:'cand-3', name:'Priya Sharma', role:'React Developer', status:'In Review'},
+    {id:'cand-4', name:'Karan Mehta',  role:'Finance Analyst', status:'Pending'},
+    {id:'cand-5', name:'Rohit Verma',  role:'React Developer', status:'Pending'},
+    {id:'cand-6', name:'Neha Singh',   role:'React Developer', status:'Rejected'},
+  ];
+  existingRows.forEach(r => {
+    const row = document.getElementById(r.id);
+    if (!row) return;
+    const tds = row.querySelectorAll('td');
+    if (!tds[7]) return;
+    const cfg = STATUS_CONFIG[r.status] || {};
+    /* update status badge */
+    tds[6].innerHTML = `<span style="font-size:9px;padding:3px 9px;border-radius:20px;font-weight:700;background:${cfg.bg||'#F3F4F6'};color:${cfg.color||'#374151'};">${cfg.icon||''} ${r.status}</span>`;
+    /* update action buttons */
+    if (r.status === 'Shortlisted' || r.status === 'Selected') {
+      tds[7].innerHTML = `<div class="action-group"><button class="act-btn ab-interview" onclick="openScheduleModal('${r.name}','${r.role}')">📅 Schedule</button><button class="act-btn ab-view" onclick="openStatusModal('${r.id}')">✏️ Status</button><button class="act-btn ab-view" onclick="showHistory('${r.id}','${r.name}')">📋</button></div>`;
+    } else if (r.status === 'Rejected') {
+      tds[7].innerHTML = `<div class="action-group"><button class="act-btn ab-view" onclick="showHistory('${r.id}','${r.name}')">📋 History</button><button class="act-btn ab-shortlist" onclick="openStatusModal('${r.id}','Pending')">↩ Reconsider</button></div>`;
+    } else {
+      tds[7].innerHTML = `<div class="action-group"><button class="act-btn ab-shortlist" onclick="openStatusModal('${r.id}','Shortlisted')">✓ Shortlist</button><button class="act-btn ab-reject" onclick="openStatusModal('${r.id}','Rejected')">✗ Reject</button><button class="act-btn ab-view" onclick="openStatusModal('${r.id}')">✏️ Status</button><button class="act-btn ab-view" onclick="showHistory('${r.id}','${r.name}')">📋</button></div>`;
+    }
+  });
+});
+</script>
+</body>
+</html>

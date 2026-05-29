@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorkSphere — Asset Details</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#0D5C46;--primary-mid:#1D9E75;--primary-light:#E6F4F0;
+  --blue:#2563EB;--blue-light:#EFF6FF;
+  --amber:#D97706;--amber-light:#FFFBEB;
+  --purple:#7C3AED;--purple-light:#F5F3FF;
+  --red:#DC2626;--red-light:#FEF2F2;
+  --green:#16A34A;--green-light:#F0FDF4;
+  --bg:#F4F6F9;--card:#FFFFFF;--border:#E5E7EB;
+  --text:#111827;--muted:#6B7280;--light:#9CA3AF;
+  --sidebar:230px;--font:'DM Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:13px;display:flex;height:100vh;overflow:hidden;}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar);background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;flex-shrink:0;}
+.sb-brand{padding:15px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+.sb-logo{width:32px;height:32px;background:var(--primary);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700;flex-shrink:0;}
+.sb-name{font-size:13px;font-weight:600;color:var(--text);}
+.sb-sub{font-size:10px;color:var(--muted);}
+.sb-search{padding:10px 12px;border-bottom:1px solid var(--border);position:relative;}
+.sb-search input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:7px 10px 7px 28px;font-size:12px;font-family:var(--font);outline:none;}
+.sb-search-ico{position:absolute;left:21px;top:50%;transform:translateY(-50%);color:var(--light);font-size:12px;}
+.sb-nav{flex:1;overflow-y:auto;padding:8px;}
+.sb-nav::-webkit-scrollbar{width:3px;}
+.nav-sec-lbl{font-size:9px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--light);padding:8px 8px 4px;}
+.ni{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:7px;cursor:pointer;margin-bottom:1px;color:var(--muted);transition:background .12s;}
+.ni:hover{background:var(--bg);}
+.ni.active{background:#FEF3C7;color:#92400E;}
+.ni.active .ni-lbl{color:#92400E;font-weight:600;}
+.ni-ico{font-size:15px;width:17px;flex-shrink:0;}
+.ni-lbl{font-size:12px;font-weight:500;flex:1;}
+.ni-badge{font-size:9px;padding:2px 6px;border-radius:20px;font-weight:600;margin-left:auto;}
+.nb-blue{background:#DBEAFE;color:#1D4ED8;}
+.nb-amber{background:#FEF3C7;color:#92400E;}
+.ni.locked{opacity:.5;cursor:not-allowed;}
+.ni.locked:hover{background:transparent;}
+.sb-foot{border-top:1px solid var(--border);padding:8px;}
+.user-row{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:7px;cursor:pointer;}
+.user-row:hover{background:var(--bg);}
+.ava{width:30px;height:30px;border-radius:50%;background:#DBEAFE;color:#1D4ED8;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{height:58px;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 22px;gap:12px;flex-shrink:0;}
+.tb-title h1{font-size:16px;font-weight:600;color:var(--text);}
+.tb-title p{font-size:11px;color:var(--muted);}
+.tb-r{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.tb-ico{width:32px;height:32px;background:var(--bg);border:1px solid var(--border);border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;}
+.tb-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;background:var(--card);border:1px solid var(--border);border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;}
+.content{flex:1;overflow-y:auto;padding:20px 24px;}
+.content::-webkit-scrollbar{width:5px;}
+.content::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* PAGE HEADER */
+.pg-hd{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border);}
+.pg-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+
+/* TABS */
+.tabs{display:flex;gap:0;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:22px;width:fit-content;}
+.tab{padding:9px 22px;border-radius:7px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:7px;white-space:nowrap;}
+.tab.active{background:var(--card);color:#92400E;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+.tab:hover:not(.active){color:var(--text);}
+.subpage{display:none;}
+.subpage.active{display:block;}
+
+/* BUTTONS */
+.btn-primary{background:#92400E;color:#fff;border:none;padding:9px 18px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);display:inline-flex;align-items:center;gap:6px;}
+.btn-primary:hover{background:#78350f;}
+.btn-outline{background:var(--card);color:var(--text);border:1px solid var(--border);padding:8px 16px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font);display:inline-flex;align-items:center;gap:6px;}
+.btn-outline:hover{background:var(--bg);}
+.btn-sm{padding:5px 12px;font-size:11px;border-radius:6px;}
+.btn-green{background:#DCFCE7;color:#166534;border:1px solid #BBF7D0;}
+.btn-red{background:#FEE2E2;color:#991B1B;border:1px solid #FECACA;}
+.btn-blue{background:#DBEAFE;color:#1D4ED8;border:1px solid #BFDBFE;}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.card-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);}
+.badge{font-size:9px;padding:3px 8px;border-radius:20px;font-weight:700;}
+.b-green{background:#DCFCE7;color:#166534;}
+.b-blue{background:#DBEAFE;color:#1D4ED8;}
+.b-amber{background:#FEF3C7;color:#92400E;}
+.b-red{background:#FEE2E2;color:#991B1B;}
+.b-gray{background:#F3F4F6;color:#374151;}
+.b-purple{background:#EDE9FE;color:#5B21B6;}
+
+/* SEARCH BOX */
+.search-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px 24px;margin-bottom:18px;}
+.search-box h3{font-size:15px;font-weight:600;color:var(--text);margin-bottom:5px;}
+.search-box p{font-size:12px;color:var(--muted);margin-bottom:18px;}
+.search-row{display:flex;gap:10px;align-items:flex-end;}
+.search-field{flex:1;}
+.search-field label{display:block;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
+.search-field input,.search-field select{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;font-family:var(--font);color:var(--text);background:var(--bg);outline:none;transition:border .15s;}
+.search-field input:focus,.search-field select:focus{border-color:#D97706;background:#fff;}
+.search-field input::placeholder{color:var(--light);}
+
+/* KPI ROW */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden;}
+.kpi-top-bar{position:absolute;top:0;left:0;right:0;height:3px;border-radius:12px 12px 0 0;}
+.kpi-lbl{font-size:10px;color:var(--muted);margin-bottom:6px;font-weight:500;}
+.kpi-val{font-size:22px;font-weight:700;color:var(--text);line-height:1;margin-bottom:4px;}
+.kpi-sub{font-size:10px;color:var(--muted);}
+
+/* ASSET CARD */
+.asset-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:box-shadow .15s,transform .15s;cursor:pointer;}
+.asset-card:hover{box-shadow:0 6px 20px rgba(0,0,0,.1);transform:translateY(-2px);}
+.asset-card-hd{padding:14px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+.asset-type-ico{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.asset-id{font-size:12px;font-weight:700;color:var(--text);}
+.asset-serial{font-size:10px;color:var(--muted);margin-top:1px;}
+.asset-card-body{padding:14px 16px;}
+.asset-field{display:flex;margin-bottom:7px;gap:8px;}
+.asset-field-lbl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;width:100px;flex-shrink:0;}
+.asset-field-val{font-size:12px;color:var(--text);flex:1;}
+.asset-card-foot{padding:10px 16px;background:#FAFAFA;border-top:1px solid var(--border);display:flex;gap:6px;}
+
+/* ASSET DETAIL PANEL */
+.detail-panel{background:var(--card);border:1.5px solid #D97706;border-radius:14px;overflow:hidden;}
+.detail-hd{background:linear-gradient(135deg,#92400E,#D97706);padding:18px 22px;display:flex;align-items:flex-start;gap:14px;}
+.detail-ico{width:50px;height:50px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.detail-id{font-size:16px;font-weight:700;color:#fff;}
+.detail-serial{font-size:12px;color:rgba(255,255,255,.8);margin-top:2px;}
+.detail-user{font-size:13px;color:rgba(255,255,255,.9);margin-top:4px;font-weight:500;}
+.detail-body{padding:20px;}
+.detail-section{margin-bottom:18px;}
+.detail-section-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.detail-field{background:var(--bg);border-radius:8px;padding:10px 12px;}
+.detail-field-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--light);margin-bottom:3px;}
+.detail-field-val{font-size:13px;font-weight:500;color:var(--text);}
+.detail-field-val.highlight{color:#92400E;font-weight:700;}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse;}
+.data-table th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--light);padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);background:#FAFAFA;}
+.data-table td{font-size:12px;color:var(--text);padding:11px 14px;border-bottom:1px solid #F9FAFB;vertical-align:middle;}
+.data-table tr:hover td{background:#FAFAFA;}
+.data-table tr:last-child td{border-bottom:none;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--card);border-radius:14px;width:620px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);}
+.modal-hd{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--card);z-index:1;}
+.modal-hd h3{font-size:14px;font-weight:600;color:var(--text);}
+.modal-close{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:var(--bg);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{background:#FEE2E2;color:var(--red);}
+.modal-body{padding:20px;}
+.modal-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;background:#FAFAFA;position:sticky;bottom:0;}
+.form-group{margin-bottom:14px;}
+.form-group label{display:block;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
+.form-group input,.form-group select,.form-group textarea{width:100%;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13px;font-family:var(--font);color:var(--text);background:var(--bg);outline:none;transition:border .15s;}
+.form-group input:focus,.form-group select:focus{border-color:#D97706;background:#fff;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:#111827;color:#fff;padding:12px 18px;border-radius:10px;font-size:12px;font-weight:500;z-index:999;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateY(0);}
+.toast.success{background:var(--green);}
+.toast.error{background:var(--red);}
+.toast.info{background:var(--blue);}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">W</div>
+    <div><div class="sb-name">WorkSphere</div><div class="sb-sub">v1.0 · Python + HTML</div></div>
+  </div>
+  <div class="sb-search">
+    <span class="sb-search-ico">🔍</span>
+    <input placeholder="Search modules…">
+  </div>
+  <div class="sb-nav">
+    <div class="nav-sec-lbl">Main</div>
+    <div class="ni" onclick="location.href='dashboard.html'"><span class="ni-ico">🏠</span><span class="ni-lbl">Dashboard</span></div>
+    <div class="ni" onclick="location.href='hr_module.html'"><span class="ni-ico">👥</span><span class="ni-lbl">HR</span><span class="ni-badge nb-blue">3</span></div>
+    <div class="ni" onclick="location.href='finance_module.html'"><span class="ni-ico">💰</span><span class="ni-lbl">Finance</span></div>
+    <div class="ni locked"><span class="ni-ico">📊</span><span class="ni-lbl">Sales Report</span><span style="margin-left:auto;font-size:11px">🔒</span></div>
+    <div class="ni"><span class="ni-ico">🎓</span><span class="ni-lbl">Training</span><span class="ni-badge nb-amber">5</span></div>
+    <div class="ni locked"><span class="ni-ico">🪪</span><span class="ni-lbl">Emp Details</span><span style="margin-left:auto;font-size:11px">🔒</span></div>
+    <div class="ni active"><span class="ni-ico">🏭</span><span class="ni-lbl">Asset Details</span></div>
+    <div class="nav-sec-lbl" style="margin-top:6px">Operations</div>
+    <div class="ni"><span class="ni-ico">🚌</span><span class="ni-lbl">Transit</span></div>
+    <div class="ni"><span class="ni-ico">📦</span><span class="ni-lbl">WMS</span></div>
+    <div class="ni locked"><span class="ni-ico">🚚</span><span class="ni-lbl">Logistics</span><span style="margin-left:auto;font-size:11px">🔒</span></div>
+  </div>
+  <div class="sb-foot">
+    <div class="ni"><span class="ni-ico">⚙️</span><span class="ni-lbl">Settings</span></div>
+    <div class="user-row">
+      <div class="ava">SS</div>
+      <div><div style="font-size:11px;font-weight:600;color:var(--text)">Saurabh Saraswat</div><div style="font-size:10px;color:var(--muted)">Admin</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-title">
+      <h1>Asset Details</h1>
+      <p id="tab-sub">Search by Employee ID or Branch Code</p>
+    </div>
+    <div class="tb-r">
+      <div class="tb-ico">🔔</div>
+      <button class="btn-primary btn-sm" onclick="openAddAssetModal()">+ Add Asset</button>
+      <div class="tb-btn" onclick="location.href='dashboard.html'">← Dashboard</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- PAGE HEADER -->
+    <div class="pg-hd">
+      <div class="pg-ico" style="background:#FEF3C7;">🏭</div>
+      <div style="flex:1">
+        <h2 style="font-size:19px;font-weight:700;">Asset Details</h2>
+        <p style="font-size:11px;color:var(--muted);margin-top:2px;">Find assets by Employee ID or Branch Code · View full config · Update · Depreciation tracking</p>
+      </div>
+      <!-- KPI strip -->
+      <div style="display:flex;gap:10px;">
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;text-align:center;min-width:75px;">
+          <div style="font-size:17px;font-weight:700;color:#92400E">248</div>
+          <div style="font-size:9px;color:var(--muted)">Total Assets</div>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;text-align:center;min-width:75px;">
+          <div style="font-size:17px;font-weight:700;color:var(--green)">226</div>
+          <div style="font-size:9px;color:var(--muted)">Active</div>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;text-align:center;min-width:75px;">
+          <div style="font-size:17px;font-weight:700;color:var(--red)">8</div>
+          <div style="font-size:9px;color:var(--muted)">Under Repair</div>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;text-align:center;min-width:75px;">
+          <div style="font-size:17px;font-weight:700;color:var(--muted)">14</div>
+          <div style="font-size:9px;color:var(--muted)">Retired</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <div class="tab active" id="tab-empid"    onclick="showTab('empid')">👤 Search by Employee ID</div>
+      <div class="tab"        id="tab-branch"   onclick="showTab('branch')">🏢 Search by Branch Code</div>
+      <div class="tab"        id="tab-all"      onclick="showTab('all')">📋 All Assets</div>
+      <div class="tab"        id="tab-register" onclick="showTab('register')">📊 Asset Register</div>
+    </div>
+
+    <!-- ════════════ TAB 1: SEARCH BY EMP ID ════════════ -->
+    <div class="subpage active" id="sp-empid">
+
+      <!-- SEARCH BOX -->
+      <div class="search-box">
+        <h3>👤 Find Asset by Employee ID</h3>
+        <p>Enter Employee ID or name to view all assets assigned to that employee</p>
+        <div class="search-row">
+          <div class="search-field" style="max-width:280px;">
+            <label>Employee ID *</label>
+            <input type="text" id="emp-id-input" placeholder="e.g. EMP001  or  Rajan" oninput="liveEmpSearch(this.value)" onkeydown="if(event.key==='Enter') searchByEmpId()">
+          </div>
+          <div class="search-field" style="max-width:200px;">
+            <label>Asset Type (optional)</label>
+            <select id="emp-asset-type-filter">
+              <option value="">All Types</option>
+              <option>Laptop</option>
+              <option>Desktop</option>
+              <option>Monitor</option>
+              <option>Mobile</option>
+              <option>Printer</option>
+              <option>UPS</option>
+            </select>
+          </div>
+          <button class="btn-primary" style="margin-bottom:1px;padding:10px 22px;" onclick="searchByEmpId()">🔍 Search</button>
+          <button class="btn-outline" onclick="clearEmpSearch()" style="margin-bottom:1px;">Clear</button>
+        </div>
+        <!-- Live suggestions -->
+        <div id="emp-suggestions" style="display:none;margin-top:10px;background:var(--bg);border:1px solid var(--border);border-radius:8px;overflow:hidden;"></div>
+      </div>
+
+      <!-- RESULTS AREA -->
+      <div id="emp-results" style="display:none;">
+        <!-- Employee info banner -->
+        <div id="emp-info-banner" style="background:linear-gradient(135deg,#92400E,#D97706);border-radius:12px;padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;gap:16px;">
+          <div style="width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">👤</div>
+          <div style="flex:1;">
+            <div id="emp-result-name" style="font-size:16px;font-weight:700;color:#fff;"></div>
+            <div id="emp-result-meta" style="font-size:12px;color:rgba(255,255,255,.8);margin-top:2px;"></div>
+          </div>
+          <div id="emp-result-count" style="background:rgba(255,255,255,.2);border-radius:8px;padding:10px 16px;text-align:center;">
+            <div id="emp-asset-count" style="font-size:22px;font-weight:700;color:#fff;">0</div>
+            <div style="font-size:10px;color:rgba(255,255,255,.8);">Assets Assigned</div>
+          </div>
+        </div>
+
+        <!-- Asset cards grid -->
+        <div class="grid-3" id="emp-asset-cards"></div>
+      </div>
+
+      <!-- Empty state -->
+      <div id="emp-empty" style="text-align:center;padding:60px;color:var(--muted);">
+        <div style="font-size:48px;margin-bottom:12px;opacity:.3;">🔍</div>
+        <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px;">Enter Employee ID to search</div>
+        <div style="font-size:12px;">Try: EMP001, EMP003, Rajan, Meera or any employee ID</div>
+        <div style="margin-top:16px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+          <span onclick="quickSearch('EMP001')" style="font-size:11px;padding:5px 12px;background:var(--card);border:1px solid var(--border);border-radius:20px;cursor:pointer;color:var(--muted);">EMP001</span>
+          <span onclick="quickSearch('EMP003')" style="font-size:11px;padding:5px 12px;background:var(--card);border:1px solid var(--border);border-radius:20px;cursor:pointer;color:var(--muted);">EMP003</span>
+          <span onclick="quickSearch('EMP006')" style="font-size:11px;padding:5px 12px;background:var(--card);border:1px solid var(--border);border-radius:20px;cursor:pointer;color:var(--muted);">EMP006</span>
+        </div>
+      </div>
+
+    </div><!-- /empid -->
+
+    <!-- ════════════ TAB 2: SEARCH BY BRANCH ════════════ -->
+    <div class="subpage" id="sp-branch">
+
+      <div class="search-box">
+        <h3>🏢 Find Asset by Branch Code</h3>
+        <p>Step 1: Select branch → Step 2: Select employee from that branch → Step 3: View asset details</p>
+
+        <!-- STEP 1: Branch -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px;">
+          <div class="search-field">
+            <label>Step 1 — Branch Code *</label>
+            <select id="branch-select" onchange="onBranchChange(this)">
+              <option value="">— Select Branch —</option>
+              <option value="BRN">BRN — Branch North</option>
+              <option value="CNT">CNT — Branch Central</option>
+              <option value="WST">WST — Branch West</option>
+              <option value="EST">EST — Branch East</option>
+              <option value="NTH">NTH — Branch NorthEx</option>
+              <option value="STH">STH — Branch South</option>
+              <option value="CTR">CTR — Branch City</option>
+            </select>
+          </div>
+          <div class="search-field">
+            <label>Step 2 — Employee Name / Code</label>
+            <select id="branch-emp-select" onchange="onBranchEmpChange(this)" disabled>
+              <option value="">— Select Employee —</option>
+            </select>
+          </div>
+          <div class="search-field">
+            <label>Step 3 — Asset Type (optional)</label>
+            <select id="branch-asset-type" disabled>
+              <option value="">All Types</option>
+              <option>Laptop</option><option>Desktop</option><option>Monitor</option>
+              <option>Mobile</option><option>Printer</option><option>UPS</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-primary" onclick="searchByBranch()">🔍 View Assets</button>
+          <button class="btn-outline" onclick="clearBranchSearch()">Clear</button>
+        </div>
+      </div>
+
+      <!-- Branch summary cards (shown after branch selected) -->
+      <div id="branch-summary" style="display:none;margin-bottom:16px;">
+        <div class="kpi-row">
+          <div class="kpi-card"><div class="kpi-top-bar" style="background:#92400E"></div><div class="kpi-lbl">Branch</div><div id="bs-branch" class="kpi-val" style="font-size:18px">—</div></div>
+          <div class="kpi-card"><div class="kpi-top-bar" style="background:var(--blue)"></div><div class="kpi-lbl">Total Employees</div><div id="bs-emps" class="kpi-val" style="font-size:18px">—</div></div>
+          <div class="kpi-card"><div class="kpi-top-bar" style="background:var(--green)"></div><div class="kpi-lbl">Total Assets</div><div id="bs-assets" class="kpi-val" style="font-size:18px">—</div></div>
+          <div class="kpi-card"><div class="kpi-top-bar" style="background:var(--red)"></div><div class="kpi-lbl">Under Repair</div><div id="bs-repair" class="kpi-val" style="font-size:18px">—</div></div>
+        </div>
+      </div>
+
+      <!-- Branch results -->
+      <div id="branch-results" style="display:none;">
+        <div id="branch-emp-banner" style="background:linear-gradient(135deg,#1e3a8a,#2563EB);border-radius:12px;padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;gap:16px;">
+          <div style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:18px;">👤</div>
+          <div style="flex:1;">
+            <div id="branch-result-name" style="font-size:15px;font-weight:700;color:#fff;"></div>
+            <div id="branch-result-meta" style="font-size:11px;color:rgba(255,255,255,.8);margin-top:2px;"></div>
+          </div>
+          <div style="background:rgba(255,255,255,.15);border-radius:8px;padding:8px 14px;text-align:center;">
+            <div id="branch-asset-count" style="font-size:20px;font-weight:700;color:#fff;">0</div>
+            <div style="font-size:10px;color:rgba(255,255,255,.8);">Assets</div>
+          </div>
+        </div>
+        <div class="grid-3" id="branch-asset-cards"></div>
+      </div>
+
+      <div id="branch-empty" style="text-align:center;padding:60px;color:var(--muted);">
+        <div style="font-size:48px;margin-bottom:12px;opacity:.3;">🏢</div>
+        <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px;">Select a branch to get started</div>
+        <div style="font-size:12px;">Choose a branch code, then select an employee to view their assigned assets</div>
+      </div>
+
+    </div><!-- /branch -->
+
+    <!-- ════════════ TAB 3: ALL ASSETS ════════════ -->
+    <div class="subpage" id="sp-all">
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:10px;flex-wrap:wrap;">
+        <select style="border:1px solid var(--border);border-radius:7px;padding:7px 10px;font-size:12px;font-family:var(--font);outline:none;background:var(--bg);" onchange="showToast('🔍 Filter applied','info')">
+          <option>All Types</option><option>Laptop</option><option>Desktop</option><option>Monitor</option><option>Mobile</option><option>Printer</option>
+        </select>
+        <select style="border:1px solid var(--border);border-radius:7px;padding:7px 10px;font-size:12px;font-family:var(--font);outline:none;background:var(--bg);" onchange="showToast('🔍 Filter applied','info')">
+          <option>All Branches</option><option>BRN — Branch North</option><option>CNT — Branch Central</option><option>WST — Branch West</option><option>EST — Branch East</option>
+        </select>
+        <select style="border:1px solid var(--border);border-radius:7px;padding:7px 10px;font-size:12px;font-family:var(--font);outline:none;background:var(--bg);" onchange="showToast('🔍 Filter applied','info')">
+          <option>All Status</option><option>Active</option><option>Under Repair</option><option>Retired</option><option>Unassigned</option>
+        </select>
+        <input type="text" placeholder="🔍 Search ID, serial, employee…" style="border:1px solid var(--border);border-radius:7px;padding:7px 12px;font-size:12px;font-family:var(--font);outline:none;background:var(--bg);width:220px;">
+        <div style="flex:1;"></div>
+        <button class="btn-primary btn-sm" onclick="openAddAssetModal()">+ Add Asset</button>
+        <button class="btn-outline btn-sm" onclick="showToast('📥 Exported to Excel','info')">📥 Export</button>
+      </div>
+
+      <div class="card" style="padding:0;">
+        <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:13px;font-weight:600;">All Assets <span style="color:var(--muted);font-weight:400;font-size:12px;">(248 total)</span></span>
+          <span style="font-size:11px;color:var(--muted);">Click any row to view full details</span>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr><th>Asset ID</th><th>Serial No</th><th>Type</th><th>Make / Model</th><th>Employee</th><th>Emp ID</th><th>Branch</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="all-assets-tbody">
+          </tbody>
+        </table>
+      </div>
+    </div><!-- /all -->
+
+    <!-- ════════════ TAB 4: ASSET REGISTER ════════════ -->
+    <div class="subpage" id="sp-register">
+      <div class="kpi-row">
+        <div class="kpi-card"><div class="kpi-top-bar" style="background:#92400E"></div><div class="kpi-lbl">Laptops</div><div class="kpi-val">142</div><div class="kpi-sub">57% of total</div></div>
+        <div class="kpi-card"><div class="kpi-top-bar" style="background:var(--blue)"></div><div class="kpi-lbl">Desktops</div><div class="kpi-val">48</div><div class="kpi-sub">19% of total</div></div>
+        <div class="kpi-card"><div class="kpi-top-bar" style="background:var(--purple)"></div><div class="kpi-lbl">Mobiles</div><div class="kpi-val">32</div><div class="kpi-sub">13% of total</div></div>
+        <div class="kpi-card"><div class="kpi-top-bar" style="background:var(--green)"></div><div class="kpi-lbl">Other</div><div class="kpi-val">26</div><div class="kpi-sub">Printers, UPS etc</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hd"><span class="card-title">Asset Type Distribution</span></div>
+          <div id="type-dist"></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><span class="card-title">Branch-wise Asset Count</span></div>
+          <div id="branch-dist"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <span class="card-title">Depreciation Summary</span>
+          <span class="badge b-amber">FY 2025-26</span>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Asset Type</th><th>Total Assets</th><th>Purchase Value</th><th>Current Value</th><th>Depreciation %</th><th>Fully Deprecated</th></tr></thead>
+          <tbody>
+            <tr><td style="font-weight:600;">Laptops</td><td>142</td><td>₹2.84Cr</td><td>₹1.99Cr</td><td style="color:var(--amber);">30%</td><td>12</td></tr>
+            <tr><td style="font-weight:600;">Desktops</td><td>48</td><td>₹72L</td><td>₹43.2L</td><td style="color:var(--amber);">40%</td><td>8</td></tr>
+            <tr><td style="font-weight:600;">Mobiles</td><td>32</td><td>₹48L</td><td>₹24L</td><td style="color:var(--red);">50%</td><td>5</td></tr>
+            <tr><td style="font-weight:600;">Printers</td><td>16</td><td>₹9.6L</td><td>₹4.8L</td><td style="color:var(--red);">50%</td><td>3</td></tr>
+            <tr style="background:#F0FDF4;"><td style="font-weight:700;">Total</td><td style="font-weight:700;">248</td><td style="font-weight:700;">₹4.14Cr</td><td style="font-weight:700;">₹2.71Cr</td><td style="font-weight:700;color:var(--amber);">34.5%</td><td style="font-weight:700;">28</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div><!-- /register -->
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ASSET DETAIL MODAL -->
+<div class="modal-overlay" id="asset-detail-modal">
+  <div class="modal" style="width:660px;">
+    <div class="modal-hd">
+      <h3>🏭 Asset Details — <span id="modal-asset-id"></span></h3>
+      <div class="modal-close" onclick="closeModal('asset-detail-modal')">×</div>
+    </div>
+    <div class="modal-body" id="modal-asset-body"></div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal('asset-detail-modal')">Close</button>
+      <button class="btn-outline btn-blue" onclick="printAsset()">🖨 Print</button>
+      <button class="btn-primary" id="modal-edit-btn">✏️ Edit Asset</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD / EDIT ASSET MODAL -->
+<div class="modal-overlay" id="add-asset-modal">
+  <div class="modal" style="width:640px;">
+    <div class="modal-hd">
+      <h3 id="add-modal-title">➕ Add New Asset</h3>
+      <div class="modal-close" onclick="closeModal('add-asset-modal')">×</div>
+    </div>
+    <div class="modal-body">
+
+      <div style="background:#FEF3C7;border:1px solid #FDE68A;border-radius:8px;padding:10px 14px;font-size:12px;color:#92400E;margin-bottom:16px;">
+        ⚡ All fields are saved to MySQL. Asset ID and Serial No are auto-generated if left blank.
+      </div>
+
+      <!-- Employee Info -->
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border);">👤 Employee Information</div>
+      <div class="form-row" style="margin-bottom:12px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Employee ID *</label>
+          <input id="fa-empid" type="text" placeholder="e.g. EMP001">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Employee Name *</label>
+          <input id="fa-empname" type="text" placeholder="e.g. Rajan Sharma">
+        </div>
+      </div>
+      <div class="form-row" style="margin-bottom:16px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Branch Code *</label>
+          <select id="fa-branch">
+            <option value="">Select Branch</option>
+            <option value="BRN">BRN — Branch North</option>
+            <option value="CNT">CNT — Branch Central</option>
+            <option value="WST">WST — Branch West</option>
+            <option value="EST">EST — Branch East</option>
+            <option value="NTH">NTH — Branch NorthEx</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Department</label>
+          <select id="fa-dept">
+            <option>Engineering</option><option>Sales</option><option>HR</option>
+            <option>Finance</option><option>Operations</option><option>IT</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Asset Info -->
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border);">🏭 Asset Information</div>
+      <div class="form-row" style="margin-bottom:12px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Asset ID</label>
+          <input id="fa-assetid" type="text" placeholder="Auto: LTP-D-BRN-011" style="background:#F9FAFB;">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Serial Number *</label>
+          <input id="fa-serial" type="text" placeholder="e.g. SN2024XYZ1">
+        </div>
+      </div>
+      <div class="form-row" style="margin-bottom:12px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Asset Type *</label>
+          <select id="fa-type">
+            <option>Laptop</option><option>Desktop</option><option>Monitor</option>
+            <option>Mobile</option><option>Printer</option><option>UPS</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Make / Brand *</label>
+          <input id="fa-make" type="text" placeholder="e.g. LENOVO">
+        </div>
+      </div>
+
+      <!-- Configuration -->
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border);">⚙️ Configuration</div>
+      <div class="form-row" style="margin-bottom:12px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Processor</label>
+          <input id="fa-processor" type="text" placeholder="e.g. INTEL I3 10TH GEN">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>RAM (GB)</label>
+          <input id="fa-ram" type="text" placeholder="e.g. 12">
+        </div>
+      </div>
+      <div class="form-row" style="margin-bottom:12px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>HDD / Storage (GB)</label>
+          <input id="fa-hdd" type="text" placeholder="e.g. 512 GB SSD">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Monitor</label>
+          <input id="fa-monitor" type="text" placeholder="e.g. LCD">
+        </div>
+      </div>
+      <div class="form-row" style="margin-bottom:12px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Operating System</label>
+          <input id="fa-os" type="text" placeholder="e.g. WINDOWS 11 PRO 64 BIT">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Other Software</label>
+          <input id="fa-software" type="text" placeholder="e.g. WPS OFFICE">
+        </div>
+      </div>
+
+      <!-- Purchase Info -->
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border);">📅 Purchase & Status</div>
+      <div class="form-row" style="margin-bottom:12px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Purchase Date</label>
+          <input id="fa-purchase-date" type="date">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Purchase Value (₹)</label>
+          <input id="fa-purchase-val" type="number" placeholder="e.g. 65000">
+        </div>
+      </div>
+      <div class="form-row" style="margin-bottom:12px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Warranty Expiry</label>
+          <input id="fa-warranty" type="date">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Status</label>
+          <select id="fa-status">
+            <option>Active</option><option>Under Repair</option><option>Retired</option><option>Unassigned</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Remarks / Notes</label>
+        <textarea id="fa-notes" placeholder="Any additional notes about this asset…" style="min-height:60px;width:100%;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13px;font-family:var(--font);outline:none;background:var(--bg);resize:none;"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal('add-asset-modal')">Cancel</button>
+      <button class="btn-primary" onclick="saveAsset()">✅ Save Asset</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ─── DEMO DATA ─── */
+const ASSETS = [
+  { id:'LTP-D-BRN-001', serial:'SN2024AA001', type:'Laptop',  make:'LENOVO',  empId:'EMP001', empName:'Rajan Sharma',    branch:'BRN', dept:'Engineering', processor:'INTEL I5 12TH GEN', ram:'16', hdd:'512 GB SSD', monitor:'LCD',    os:'WINDOWS 11 PRO 64 BIT', software:'MS OFFICE 365',   purchaseDate:'2024-01-10', purchaseVal:72000,  warranty:'2027-01-09', status:'Active',       notes:'' },
+  { id:'MOB-D-BRN-002', serial:'SN2024AA002', type:'Mobile',  make:'SAMSUNG', empId:'EMP001', empName:'Rajan Sharma',    branch:'BRN', dept:'Engineering', processor:'SNAPDRAGON 778G',  ram:'8',  hdd:'128 GB',     monitor:'AMOLED', os:'ANDROID 14',             software:'MDM ENROLLED',    purchaseDate:'2024-03-15', purchaseVal:32000,  warranty:'2027-03-14', status:'Active',       notes:'Company mobile' },
+  { id:'LTP-D-CNT-003', serial:'SN2023BB003', type:'Laptop',  make:'DELL',    empId:'EMP002', empName:'Meera Joshi',     branch:'CNT', dept:'HR',          processor:'INTEL I3 11TH GEN', ram:'8',  hdd:'256 GB SSD', monitor:'LED',    os:'WINDOWS 10 PRO 64 BIT', software:'CHROME, ZOOM',    purchaseDate:'2023-06-20', purchaseVal:48000,  warranty:'2026-06-19', status:'Under Repair', notes:'Keyboard issue — sent to vendor' },
+  { id:'DKT-D-WST-004', serial:'SN2022CC004', type:'Desktop', make:'HP',      empId:'EMP003', empName:'Arvind Nair',     branch:'WST', dept:'Finance',     processor:'INTEL I7 10TH GEN', ram:'16', hdd:'1 TB HDD',   monitor:'LCD',    os:'WINDOWS 10 PRO',        software:'TALLY, MS OFFICE',purchaseDate:'2022-08-05', purchaseVal:45000,  warranty:'2025-08-04', status:'Active',       notes:'' },
+  { id:'LTP-D-WST-005', serial:'SN2023CC005', type:'Laptop',  make:'ACER',    empId:'EMP003', empName:'Arvind Nair',     branch:'WST', dept:'Finance',     processor:'AMD RYZEN 5 5500U', ram:'8',  hdd:'512 GB SSD', monitor:'IPS',    os:'WINDOWS 11 PRO',        software:'MS OFFICE',       purchaseDate:'2023-11-12', purchaseVal:55000,  warranty:'2026-11-11', status:'Active',       notes:'' },
+  { id:'LTP-D-EST-006', serial:'SN2024DD006', type:'Laptop',  make:'HP',      empId:'EMP004', empName:'Pooja Mehta',     branch:'EST', dept:'Sales',       processor:'INTEL I5 11TH GEN', ram:'16', hdd:'512 GB SSD', monitor:'LED',    os:'WINDOWS 11 HOME',       software:'CRM, CHROME',     purchaseDate:'2024-02-18', purchaseVal:62000,  warranty:'2027-02-17', status:'Active',       notes:'' },
+  { id:'PRT-D-BRN-007', serial:'SN2021EE007', type:'Printer', make:'CANON',   empId:'EMP005', empName:'Admin User 1',    branch:'BRN', dept:'Operations',  processor:'—',                 ram:'—',  hdd:'—',          monitor:'—',      os:'—',                      software:'—',               purchaseDate:'2021-04-01', purchaseVal:18000,  warranty:'2024-03-31', status:'Active',       notes:'Shared — Ground floor' },
+  { id:'LTP-D-NTH-008', serial:'SN2024FF008', type:'Laptop',  make:'LENOVO',  empId:'EMP006', empName:'Suresh Pillai',   branch:'NTH', dept:'IT',          processor:'INTEL I7 12TH GEN', ram:'32', hdd:'1 TB SSD',   monitor:'IPS',    os:'UBUNTU 22.04 LTS',      software:'VSCODE, DOCKER',  purchaseDate:'2024-04-22', purchaseVal:95000,  warranty:'2027-04-21', status:'Active',       notes:'Dev machine' },
+  { id:'MOB-D-NTH-009', serial:'SN2023FF009', type:'Mobile',  make:'APPLE',   empId:'EMP006', empName:'Suresh Pillai',   branch:'NTH', dept:'IT',          processor:'A15 BIONIC',        ram:'6',  hdd:'256 GB',     monitor:'RETINA', os:'IOS 17',                 software:'MDM ENROLLED',    purchaseDate:'2023-09-05', purchaseVal:85000,  warranty:'2026-09-04', status:'Active',       notes:'iPhone 14' },
+  { id:'DKT-D-CNT-010', serial:'SN2022GG010', type:'Desktop', make:'DELL',    empId:'EMP007', empName:'Kavya Reddy',     branch:'CNT', dept:'Operations',  processor:'INTEL I5 9TH GEN',  ram:'8',  hdd:'1 TB HDD',   monitor:'LCD',    os:'WINDOWS 10 PRO',        software:'MS OFFICE',       purchaseDate:'2022-01-30', purchaseVal:42000,  warranty:'2025-01-29', status:'Retired',      notes:'Replaced — decommissioned' },
+];
+
+const BRANCH_EMPS = {
+  BRN:[ {id:'EMP001',name:'Rajan Sharma',    dept:'Engineering'}, {id:'EMP005',name:'Admin User 1', dept:'Operations'}, {id:'EMP008',name:'Tanvi Gupta',   dept:'Sales'} ],
+  CNT:[ {id:'EMP002',name:'Meera Joshi',     dept:'HR'},          {id:'EMP007',name:'Kavya Reddy',  dept:'Operations'}, {id:'EMP009',name:'Mohan Das',     dept:'Finance'} ],
+  WST:[ {id:'EMP003',name:'Arvind Nair',     dept:'Finance'},     {id:'EMP010',name:'Deepak Tiwari',dept:'IT'} ],
+  EST:[ {id:'EMP004',name:'Pooja Mehta',     dept:'Sales'},       {id:'EMP011',name:'Reena Yadav',  dept:'HR'} ],
+  NTH:[ {id:'EMP006',name:'Suresh Pillai',   dept:'IT'},          {id:'EMP012',name:'Ankit Soni',   dept:'Engineering'} ],
+  STH:[ {id:'EMP013',name:'Lakshmi Iyer',    dept:'Operations'},  {id:'EMP014',name:'Vijay Bhat',   dept:'Finance'} ],
+  CTR:[ {id:'EMP015',name:'Nisha Kulkarni',  dept:'Sales'},       {id:'EMP016',name:'Rohit Das',    dept:'IT'} ],
+};
+
+const BRANCH_INFO = {
+  BRN:{name:'Branch North',  emps:22, assets:58, repair:2},
+  CNT:{name:'Branch Central',emps:18, assets:46, repair:3},
+  WST:{name:'Branch West',   emps:15, assets:38, repair:1},
+  EST:{name:'Branch East',   emps:20, assets:44, repair:1},
+  NTH:{name:'Branch NorthEx',emps:12, assets:28, repair:0},
+  STH:{name:'Branch South',  emps:9,  assets:20, repair:1},
+  CTR:{name:'Branch City',   emps:7,  assets:14, repair:0},
+};
+
+const TYPE_ICONS = {Laptop:'💻',Desktop:'🖥',Mobile:'📱',Printer:'🖨',Monitor:'🖥',UPS:'🔋',Other:'📦'};
+const TYPE_COLORS = {Laptop:'#FEF3C7',Desktop:'#DBEAFE',Mobile:'#EDE9FE',Printer:'#DCFCE7',UPS:'#FEE2E2',Other:'#F3F4F6'};
+
+/* ─── TABS ─── */
+const SUBS={empid:'Search by Employee ID — Enter emp ID to find assigned assets',branch:'Search by Branch Code — Select branch, then employee to view assets',all:'All Assets — Complete inventory list with filters',register:'Asset Register — Summary, depreciation, distribution'};
+function showTab(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.subpage').forEach(s=>s.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.getElementById('sp-'+id).classList.add('active');
+  document.getElementById('tab-sub').textContent=SUBS[id]||'';
+  if(id==='all') populateAllAssets();
+  if(id==='register') populateRegister();
+}
+
+/* ─── TOAST ─── */
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast '+type+' show';
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+/* ─── MODAL ─── */
+function showModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+/* ─── RENDER ASSET CARD ─── */
+function renderAssetCard(a, onclick_fn){
+  const ico = TYPE_ICONS[a.type]||'📦';
+  const col = TYPE_COLORS[a.type]||'#F3F4F6';
+  const statusBadge = a.status==='Active'?'b-green':a.status==='Under Repair'?'b-amber':'b-gray';
+  return `<div class="asset-card" onclick="${onclick_fn}">
+    <div class="asset-card-hd">
+      <div class="asset-type-ico" style="background:${col}">${ico}</div>
+      <div style="flex:1">
+        <div class="asset-id">${a.id}</div>
+        <div class="asset-serial">S/N: ${a.serial}</div>
+      </div>
+      <span class="badge ${statusBadge}">${a.status}</span>
+    </div>
+    <div class="asset-card-body">
+      <div class="asset-field"><span class="asset-field-lbl">Type</span><span class="asset-field-val">${a.type} · ${a.make}</span></div>
+      <div class="asset-field"><span class="asset-field-lbl">Processor</span><span class="asset-field-val" style="font-size:11px;">${a.processor}</span></div>
+      <div class="asset-field"><span class="asset-field-lbl">RAM / HDD</span><span class="asset-field-val">${a.ram} GB · ${a.hdd}</span></div>
+      <div class="asset-field"><span class="asset-field-lbl">OS</span><span class="asset-field-val" style="font-size:10px;">${a.os}</span></div>
+      ${a.software&&a.software!=='—'?`<div class="asset-field"><span class="asset-field-lbl">Software</span><span class="asset-field-val" style="font-size:11px;">${a.software}</span></div>`:''}
+    </div>
+    <div class="asset-card-foot">
+      <button class="btn-outline btn-sm" onclick="event.stopPropagation();viewAssetDetail('${a.id}')">🔍 View</button>
+      <button class="btn-outline btn-sm btn-blue" onclick="event.stopPropagation();editAsset('${a.id}')">✏️ Edit</button>
+      <button class="btn-outline btn-sm" onclick="event.stopPropagation();showToast('🖨 Printing asset details...')">🖨</button>
+    </div>
+  </div>`;
+}
+
+/* ─── SEARCH BY EMP ID ─── */
+function liveEmpSearch(val){
+  const sug=document.getElementById('emp-suggestions');
+  if(val.length<2){sug.style.display='none';return;}
+  const matches=ASSETS.filter(a=>a.empId.toLowerCase().includes(val.toLowerCase())||a.empName.toLowerCase().includes(val.toLowerCase()));
+  const unique=[...new Map(matches.map(a=>[a.empId,a])).values()];
+  if(!unique.length){sug.style.display='none';return;}
+  sug.style.display='block';
+  sug.innerHTML=unique.map(a=>`<div onclick="quickSearch('${a.empId}')" style="padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background='#fff'">
+    <div style="width:32px;height:32px;border-radius:50%;background:#FEF3C7;color:#92400E;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">${a.empName.charAt(0)}</div>
+    <div style="flex:1"><div style="font-size:12px;font-weight:600;color:var(--text);">${a.empName}</div><div style="font-size:10px;color:var(--muted);">${a.empId} · ${a.branch} · ${a.dept}</div></div>
+    <span style="font-size:10px;color:#92400E;background:#FEF3C7;padding:2px 7px;border-radius:20px;">${ASSETS.filter(x=>x.empId===a.empId).length} assets</span>
+  </div>`).join('');
+}
+
+function quickSearch(empId){
+  document.getElementById('emp-id-input').value=empId;
+  document.getElementById('emp-suggestions').style.display='none';
+  searchByEmpId();
+}
+
+function searchByEmpId(){
+  const val=document.getElementById('emp-id-input').value.trim().toLowerCase();
+  if(!val){showToast('Please enter Employee ID or name','error');return;}
+  document.getElementById('emp-suggestions').style.display='none';
+
+  const typeFilter=document.getElementById('emp-asset-type-filter').value;
+  let results=ASSETS.filter(a=>a.empId.toLowerCase().includes(val)||a.empName.toLowerCase().includes(val));
+  if(typeFilter) results=results.filter(a=>a.type===typeFilter);
+
+  if(!results.length){
+    document.getElementById('emp-results').style.display='none';
+    document.getElementById('emp-empty').style.display='block';
+    document.getElementById('emp-empty').innerHTML=`<div style="font-size:48px;margin-bottom:12px;opacity:.3;">❌</div><div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px;">No assets found</div><div style="font-size:12px;">No assets assigned to "${val}"</div>`;
+    return;
+  }
+
+  const emp=results[0];
+  document.getElementById('emp-result-name').textContent=emp.empName;
+  document.getElementById('emp-result-meta').textContent=`EMP ID: ${emp.empId}  ·  Branch: ${emp.branch}  ·  Dept: ${emp.dept}`;
+  document.getElementById('emp-asset-count').textContent=results.length;
+  document.getElementById('emp-results').style.display='block';
+  document.getElementById('emp-empty').style.display='none';
+
+  const grid=document.getElementById('emp-asset-cards');
+  grid.innerHTML=results.map(a=>renderAssetCard(a,`viewAssetDetail('${a.id}')`)).join('');
+  showToast(`✅ Found ${results.length} asset(s) for ${emp.empName}`);
+}
+
+function clearEmpSearch(){
+  document.getElementById('emp-id-input').value='';
+  document.getElementById('emp-suggestions').style.display='none';
+  document.getElementById('emp-results').style.display='none';
+  document.getElementById('emp-empty').style.display='block';
+  document.getElementById('emp-empty').innerHTML=`<div style="font-size:48px;margin-bottom:12px;opacity:.3;">🔍</div><div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px;">Enter Employee ID to search</div><div style="font-size:12px;">Try: EMP001, EMP003, Rajan, Meera or any employee ID</div><div style="margin-top:16px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;"><span onclick="quickSearch('EMP001')" style="font-size:11px;padding:5px 12px;background:var(--card);border:1px solid var(--border);border-radius:20px;cursor:pointer;color:var(--muted);">EMP001</span><span onclick="quickSearch('EMP003')" style="font-size:11px;padding:5px 12px;background:var(--card);border:1px solid var(--border);border-radius:20px;cursor:pointer;color:var(--muted);">EMP003</span><span onclick="quickSearch('EMP006')" style="font-size:11px;padding:5px 12px;background:var(--card);border:1px solid var(--border);border-radius:20px;cursor:pointer;color:var(--muted);">EMP006</span></div>`;
+}
+
+/* ─── SEARCH BY BRANCH ─── */
+function onBranchChange(sel){
+  const code=sel.value;
+  const empSel=document.getElementById('branch-emp-select');
+  const typeSel=document.getElementById('branch-asset-type');
+  empSel.innerHTML='<option value="">— Select Employee —</option>';
+  empSel.disabled=!code;
+  typeSel.disabled=!code;
+  document.getElementById('branch-results').style.display='none';
+
+  if(!code){
+    document.getElementById('branch-summary').style.display='none';
+    return;
+  }
+
+  // Show branch summary
+  const info=BRANCH_INFO[code]||{name:code,emps:0,assets:0,repair:0};
+  document.getElementById('bs-branch').textContent=code+' — '+info.name;
+  document.getElementById('bs-emps').textContent=info.emps;
+  document.getElementById('bs-assets').textContent=info.assets;
+  document.getElementById('bs-repair').textContent=info.repair;
+  document.getElementById('branch-summary').style.display='grid';
+  document.getElementById('branch-empty').style.display='none';
+
+  // Populate employees
+  const emps=BRANCH_EMPS[code]||[];
+  emps.forEach(e=>{
+    const opt=document.createElement('option');
+    opt.value=e.id;
+    opt.textContent=`${e.name} (${e.id}) — ${e.dept}`;
+    empSel.appendChild(opt);
+  });
+}
+
+function onBranchEmpChange(sel){
+  if(sel.value) showToast('Employee selected: '+sel.options[sel.selectedIndex].text.split('(')[0].trim(),'info');
+}
+
+function searchByBranch(){
+  const branch=document.getElementById('branch-select').value;
+  const empId=document.getElementById('branch-emp-select').value;
+  if(!branch){showToast('Please select a branch','error');return;}
+  if(!empId){showToast('Please select an employee','error');return;}
+
+  const typeFilter=document.getElementById('branch-asset-type').value;
+  let results=ASSETS.filter(a=>a.empId===empId);
+  if(typeFilter) results=results.filter(a=>a.type===typeFilter);
+
+  const empSel=document.getElementById('branch-emp-select');
+  const empName=empSel.options[empSel.selectedIndex].text.split('(')[0].trim();
+  const info=BRANCH_INFO[branch]||{name:branch};
+
+  document.getElementById('branch-result-name').textContent=empName;
+  document.getElementById('branch-result-meta').textContent=`EMP ID: ${empId}  ·  Branch: ${branch} — ${info.name}`;
+  document.getElementById('branch-asset-count').textContent=results.length||0;
+  document.getElementById('branch-results').style.display='block';
+
+  if(!results.length){
+    document.getElementById('branch-asset-cards').innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);font-size:13px;">No assets found for this employee</div>`;
+    showToast('No assets found for '+empName,'info');
+    return;
+  }
+
+  document.getElementById('branch-asset-cards').innerHTML=results.map(a=>renderAssetCard(a,`viewAssetDetail('${a.id}')`)).join('');
+  showToast(`✅ Found ${results.length} asset(s) for ${empName}`);
+}
+
+function clearBranchSearch(){
+  document.getElementById('branch-select').value='';
+  document.getElementById('branch-emp-select').innerHTML='<option value="">— Select Employee —</option>';
+  document.getElementById('branch-emp-select').disabled=true;
+  document.getElementById('branch-asset-type').disabled=true;
+  document.getElementById('branch-results').style.display='none';
+  document.getElementById('branch-summary').style.display='none';
+  document.getElementById('branch-empty').style.display='block';
+}
+
+/* ─── VIEW ASSET DETAIL ─── */
+function viewAssetDetail(assetId){
+  const a=ASSETS.find(x=>x.id===assetId);
+  if(!a)return;
+  document.getElementById('modal-asset-id').textContent=assetId;
+  document.getElementById('modal-edit-btn').onclick=()=>{closeModal('asset-detail-modal');editAsset(assetId);};
+  const ico=TYPE_ICONS[a.type]||'📦';
+  const col=TYPE_COLORS[a.type]||'#F3F4F6';
+  const statusBadge=a.status==='Active'?'background:#DCFCE7;color:#166534':a.status==='Under Repair'?'background:#FEF3C7;color:#92400E':'background:#F3F4F6;color:#374151';
+  document.getElementById('modal-asset-body').innerHTML=`
+    <div style="background:linear-gradient(135deg,#92400E,#D97706);border-radius:10px;padding:18px 20px;margin-bottom:18px;display:flex;align-items:flex-start;gap:14px;">
+      <div style="width:50px;height:50px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:26px;">${ico}</div>
+      <div style="flex:1;">
+        <div style="font-size:17px;font-weight:700;color:#fff;">${a.id}</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.8);margin-top:2px;">Serial No: ${a.serial}</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.9);margin-top:4px;font-weight:500;">👤 ${a.empName} (${a.empId})</div>
+      </div>
+      <span style="font-size:10px;padding:4px 12px;border-radius:20px;font-weight:700;${statusBadge}">${a.status}</span>
+    </div>
+    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border);">👤 Employee Information</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:18px;">
+      <div style="background:var(--bg);border-radius:8px;padding:10px 12px;"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--light);margin-bottom:3px;">Employee ID</div><div style="font-size:13px;font-weight:600;color:#92400E;">${a.empId}</div></div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px 12px;"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--light);margin-bottom:3px;">Employee Name</div><div style="font-size:13px;font-weight:600;color:var(--text);">${a.empName}</div></div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px 12px;"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--light);margin-bottom:3px;">Branch / Dept</div><div style="font-size:13px;font-weight:600;color:var(--text);">${a.branch} · ${a.dept}</div></div>
+    </div>
+    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border);">⚙️ Configuration</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;">
+      <div style="background:var(--bg);border-radius:8px;padding:10px 12px;"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--light);margin-bottom:3px;">Asset Type</div><div style="font-size:13px;font-weight:600;color:var(--text);">${a.type}</div></div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px 12px;"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--light);margin-bottom:3px;">Make / Brand</div><div style="font-size:13px;font-weight:600;color:var(--text);">${a.make}</div></div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px 12px;"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--light);margin-bottom:3px;">Processor</div><div style="font-size:12px;font-weight:600;color:var(--text);">${a.processor}</div></div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px 12px;"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--light);margin-bottom:3px;">RAM (GB)</div><div style="font-size:13px;font-weight:600;color:var(--text);">${a.ram} GB</div></div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px 12px;"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--light);margin-bottom:3px;">HDD / Storage</div><div style="font-size:12px;font-weight:600;color:var(--text);">${a.hdd}</div></div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px 12px;"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--light);margin-bottom:3px;">Monitor</div><div style="font-size:13px;font-weight:600;color:var(--text);">${a.monitor}</div></div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px 12px;grid-column:1/-1;"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--light);margin-bottom:3px;">Operating System</div><div style="font-size:12px;font-weight:600;color:var(--text);">${a.os}</div></div>
+      ${a.software&&a.software!=='—'?`<div style="background:var(--bg);border-radius:8px;padding:10px 12px;grid-column:1/-1;"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--light);margin-bottom:3px;">Other Software</div><div style="font-size:12px;font-weight:600;color:var(--text);">${a.software}</div></div>`:''}
+    </div>
+    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border);">📅 Purchase Details</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:${a.notes?'18px':'4px'};">
+      <div style="background:var(--bg);border-radius:8px;padding:10px 12px;"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--light);margin-bottom:3px;">Purchase Date</div><div style="font-size:12px;font-weight:600;color:var(--text);">${a.purchaseDate}</div></div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px 12px;"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--light);margin-bottom:3px;">Purchase Value</div><div style="font-size:13px;font-weight:600;color:var(--text);">₹${a.purchaseVal.toLocaleString()}</div></div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px 12px;"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--light);margin-bottom:3px;">Warranty Expiry</div><div style="font-size:12px;font-weight:600;color:${new Date(a.warranty)<new Date()?'var(--red)':'var(--green)'};">${a.warranty} ${new Date(a.warranty)<new Date()?'⚠ Expired':''}</div></div>
+    </div>
+    ${a.notes?`<div style="background:#FEF3C7;border-radius:8px;padding:10px 14px;font-size:12px;color:#92400E;">📝 ${a.notes}</div>`:''}`;
+  showModal('asset-detail-modal');
+}
+
+/* ─── EDIT ASSET ─── */
+function editAsset(assetId){
+  const a=ASSETS.find(x=>x.id===assetId);
+  if(!a)return;
+  document.getElementById('add-modal-title').textContent='✏️ Edit Asset — '+assetId;
+  document.getElementById('fa-empid').value=a.empId;
+  document.getElementById('fa-empname').value=a.empName;
+  document.getElementById('fa-branch').value=a.branch;
+  document.getElementById('fa-dept').value=a.dept;
+  document.getElementById('fa-assetid').value=a.id;
+  document.getElementById('fa-serial').value=a.serial;
+  document.getElementById('fa-type').value=a.type;
+  document.getElementById('fa-make').value=a.make;
+  document.getElementById('fa-processor').value=a.processor;
+  document.getElementById('fa-ram').value=a.ram;
+  document.getElementById('fa-hdd').value=a.hdd;
+  document.getElementById('fa-monitor').value=a.monitor;
+  document.getElementById('fa-os').value=a.os;
+  document.getElementById('fa-software').value=a.software;
+  document.getElementById('fa-purchase-date').value=a.purchaseDate;
+  document.getElementById('fa-purchase-val').value=a.purchaseVal;
+  document.getElementById('fa-warranty').value=a.warranty;
+  document.getElementById('fa-status').value=a.status;
+  document.getElementById('fa-notes').value=a.notes;
+  showModal('add-asset-modal');
+}
+
+/* ─── ADD ASSET MODAL ─── */
+function openAddAssetModal(){
+  document.getElementById('add-modal-title').textContent='➕ Add New Asset';
+  ['fa-empid','fa-empname','fa-assetid','fa-serial','fa-make','fa-processor','fa-ram','fa-hdd','fa-monitor','fa-os','fa-software','fa-purchase-val','fa-notes'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+  showModal('add-asset-modal');
+}
+
+function saveAsset(){
+  const empId=document.getElementById('fa-empid').value.trim();
+  const serial=document.getElementById('fa-serial').value.trim();
+  const make=document.getElementById('fa-make').value.trim();
+  if(!empId){showToast('Please enter Employee ID','error');return;}
+  if(!serial){showToast('Please enter Serial Number','error');return;}
+  if(!make){showToast('Please enter Make / Brand','error');return;}
+  closeModal('add-asset-modal');
+  showToast('✅ Asset saved successfully!');
+}
+
+/* ─── ALL ASSETS TABLE ─── */
+function populateAllAssets(){
+  const tbody=document.getElementById('all-assets-tbody');
+  if(tbody.innerHTML) return;
+  tbody.innerHTML=ASSETS.map(a=>{
+    const ico=TYPE_ICONS[a.type]||'📦';
+    const sb=a.status==='Active'?'b-green':a.status==='Under Repair'?'b-amber':'b-gray';
+    return `<tr>
+      <td style="font-weight:600;color:#92400E;">${a.id}</td>
+      <td style="font-family:monospace;font-size:11px;">${a.serial}</td>
+      <td>${ico} ${a.type}</td>
+      <td>${a.make}</td>
+      <td style="font-weight:600;">${a.empName}</td>
+      <td style="color:var(--muted);">${a.empId}</td>
+      <td>${a.branch}</td>
+      <td><span class="badge ${sb}">${a.status}</span></td>
+      <td><div style="display:flex;gap:4px;">
+        <button class="btn-outline btn-sm" onclick="viewAssetDetail('${a.id}')">🔍 View</button>
+        <button class="btn-outline btn-sm btn-blue" onclick="editAsset('${a.id}')">✏️</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ─── REGISTER CHARTS ─── */
+function populateRegister(){
+  const td=document.getElementById('type-dist');
+  if(td&&!td.innerHTML){
+    const types=[{n:'Laptop',c:142,col:'#92400E'},{n:'Desktop',c:48,col:'#2563EB'},{n:'Mobile',c:32,col:'#7C3AED'},{n:'Printer',c:16,col:'#16A34A'},{n:'Other',c:10,col:'#9CA3AF'}];
+    const total=248;
+    td.innerHTML=types.map(t=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:9px;">
+      <span style="font-size:11px;color:var(--muted);width:60px;">${t.n}</span>
+      <div style="flex:1;height:7px;background:var(--bg);border-radius:4px;overflow:hidden;"><div style="width:${Math.round(t.c/total*100)}%;height:100%;background:${t.col};border-radius:4px;"></div></div>
+      <span style="font-size:11px;font-weight:600;color:var(--text);width:28px;text-align:right;">${t.c}</span>
+      <span style="font-size:10px;color:var(--muted);width:36px;">${Math.round(t.c/total*100)}%</span>
+    </div>`).join('');
+  }
+  const bd=document.getElementById('branch-dist');
+  if(bd&&!bd.innerHTML){
+    const branches=Object.entries(BRANCH_INFO);
+    const maxA=Math.max(...branches.map(([,v])=>v.assets));
+    bd.innerHTML=branches.map(([code,v])=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:9px;">
+      <span style="font-size:11px;color:var(--muted);width:36px;">${code}</span>
+      <div style="flex:1;height:7px;background:var(--bg);border-radius:4px;overflow:hidden;"><div style="width:${Math.round(v.assets/maxA*100)}%;height:100%;background:#92400E;border-radius:4px;"></div></div>
+      <span style="font-size:11px;font-weight:600;color:var(--text);width:28px;text-align:right;">${v.assets}</span>
+      <span style="font-size:10px;color:var(--muted);">${v.name}</span>
+    </div>`).join('');
+  }
+}
+
+function printAsset(){showToast('🖨 Opening print dialog...','info');}
+</script>
+</body>
+</html>

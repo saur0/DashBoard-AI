@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorkSphere — Finance Module</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#0D5C46;--primary-mid:#1D9E75;--primary-light:#E6F4F0;
+  --blue:#2563EB;--blue-light:#EFF6FF;
+  --amber:#D97706;--amber-light:#FFFBEB;
+  --purple:#7C3AED;--purple-light:#F5F3FF;
+  --red:#DC2626;--red-light:#FEF2F2;
+  --green:#16A34A;--green-light:#F0FDF4;
+  --bg:#F4F6F9;--card:#FFFFFF;--border:#E5E7EB;
+  --text:#111827;--muted:#6B7280;--light:#9CA3AF;
+  --sidebar:230px;--topbar:58px;
+  --font:'DM Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:13px;display:flex;height:100vh;overflow:hidden;}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sidebar);background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;flex-shrink:0;}
+.sb-brand{padding:15px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+.sb-logo{width:32px;height:32px;background:var(--primary);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700;flex-shrink:0;}
+.sb-name{font-size:13px;font-weight:600;color:var(--text);}
+.sb-sub{font-size:10px;color:var(--muted);}
+.sb-search{padding:10px 12px;border-bottom:1px solid var(--border);position:relative;}
+.sb-search input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:7px 10px 7px 28px;font-size:12px;font-family:var(--font);outline:none;color:var(--text);}
+.sb-search-ico{position:absolute;left:21px;top:50%;transform:translateY(-50%);color:var(--light);font-size:12px;}
+.sb-nav{flex:1;overflow-y:auto;padding:8px;}
+.sb-nav::-webkit-scrollbar{width:3px;}
+.sb-nav::-webkit-scrollbar-thumb{background:var(--border);}
+.nav-sec-lbl{font-size:9px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--light);padding:8px 8px 4px;}
+.ni{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:7px;cursor:pointer;margin-bottom:1px;color:var(--muted);transition:background .12s;}
+.ni:hover{background:var(--bg);}
+.ni.active{background:var(--blue-light);color:var(--blue);}
+.ni.active .ni-lbl{color:var(--blue);font-weight:600;}
+.ni-ico{font-size:15px;width:17px;flex-shrink:0;}
+.ni-lbl{font-size:12px;font-weight:500;flex:1;}
+.ni-badge{font-size:9px;padding:2px 6px;border-radius:20px;font-weight:600;margin-left:auto;}
+.nb-blue{background:#DBEAFE;color:#1D4ED8;}
+.nb-amber{background:#FEF3C7;color:#92400E;}
+.ni.locked{opacity:.5;cursor:not-allowed;}
+.ni.locked:hover{background:transparent;}
+.sb-foot{border-top:1px solid var(--border);padding:8px;}
+.user-row{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:7px;cursor:pointer;}
+.user-row:hover{background:var(--bg);}
+.ava{width:30px;height:30px;border-radius:50%;background:#DBEAFE;color:#1D4ED8;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;}
+.u-name{font-size:11px;font-weight:600;color:var(--text);}
+.u-role{font-size:10px;color:var(--muted);}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{height:var(--topbar);background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 22px;gap:12px;flex-shrink:0;}
+.tb-title h1{font-size:16px;font-weight:600;color:var(--text);}
+.tb-title p{font-size:11px;color:var(--muted);}
+.tb-r{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.tb-ico{width:32px;height:32px;background:var(--bg);border:1px solid var(--border);border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;}
+.tb-ico:hover{background:var(--blue-light);}
+.tb-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;background:var(--card);border:1px solid var(--border);border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;}
+.content{flex:1;overflow-y:auto;padding:20px 24px;}
+.content::-webkit-scrollbar{width:5px;}
+.content::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* ── PAGE HEADER ── */
+.pg-hd{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border);}
+.pg-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.pg-hd h2{font-size:19px;font-weight:700;color:var(--text);}
+.pg-hd p{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:0;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:22px;width:fit-content;}
+.tab{padding:8px 18px;border-radius:7px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .15s;white-space:nowrap;display:flex;align-items:center;gap:6px;}
+.tab.active{background:var(--card);color:var(--blue);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+.tab:hover:not(.active){color:var(--text);}
+.subpage{display:none;}
+.subpage.active{display:block;}
+
+/* ── BUTTONS ── */
+.btn-primary{background:var(--blue);color:#fff;border:none;padding:9px 18px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);display:inline-flex;align-items:center;gap:6px;}
+.btn-primary:hover{background:#1d4ed8;}
+.btn-outline{background:var(--card);color:var(--text);border:1px solid var(--border);padding:8px 16px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font);display:inline-flex;align-items:center;gap:6px;}
+.btn-outline:hover{background:var(--bg);}
+.btn-sm{padding:5px 12px;font-size:11px;border-radius:6px;}
+.btn-green{background:var(--green-light);color:var(--green);border:1px solid #BBF7D0;}
+.btn-red{background:var(--red-light);color:var(--red);border:1px solid #FECACA;}
+.btn-amber{background:var(--amber-light);color:var(--amber);border:1px solid #FDE68A;}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.card-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);}
+.badge{font-size:9px;padding:3px 8px;border-radius:20px;font-weight:700;}
+.b-green{background:#DCFCE7;color:#166534;}
+.b-blue{background:#DBEAFE;color:#1D4ED8;}
+.b-amber{background:#FEF3C7;color:#92400E;}
+.b-red{background:#FEE2E2;color:#991B1B;}
+.b-gray{background:#F3F4F6;color:#374151;}
+.b-purple{background:#EDE9FE;color:#5B21B6;}
+
+/* ── KPI ROW ── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden;}
+.kpi-top-bar{position:absolute;top:0;left:0;right:0;height:3px;border-radius:12px 12px 0 0;}
+.kpi-lbl{font-size:10px;color:var(--muted);margin-bottom:6px;font-weight:500;}
+.kpi-val{font-size:24px;font-weight:700;color:var(--text);line-height:1;margin-bottom:5px;}
+.kpi-delta{font-size:11px;display:flex;align-items:center;gap:3px;}
+.delta-up{color:var(--green);}
+.delta-dn{color:var(--red);}
+.delta-warn{color:var(--amber);}
+
+/* ── GRIDS ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+
+/* ── FORM ── */
+.form-group{margin-bottom:14px;}
+.form-group label{display:block;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
+.form-group input,.form-group select,.form-group textarea{width:100%;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13px;font-family:var(--font);color:var(--text);background:var(--bg);outline:none;transition:border .15s;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--blue);background:#fff;}
+.form-group textarea{resize:vertical;min-height:80px;line-height:1.6;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+
+/* ── CHART ── */
+.bar-chart-wrap{display:flex;align-items:flex-end;gap:8px;height:120px;padding-bottom:2px;}
+.bar-group{flex:1;display:flex;flex-direction:column;align-items:center;}
+.bars-inner{display:flex;gap:3px;align-items:flex-end;}
+.bar-rev{background:var(--blue);border-radius:3px 3px 0 0;width:13px;}
+.bar-exp{background:var(--amber);border-radius:3px 3px 0 0;width:11px;}
+.bar-lbl{font-size:9px;color:var(--light);margin-top:5px;}
+.chart-legend{display:flex;gap:14px;margin-top:10px;}
+.legend-dot{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:4px;}
+
+/* ── PROGRESS BARS ── */
+.prog-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.prog-lbl{font-size:11px;color:var(--muted);width:80px;flex-shrink:0;}
+.prog-track{flex:1;height:6px;background:var(--bg);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:3px;}
+.prog-val{font-size:11px;font-weight:600;color:var(--text);width:40px;text-align:right;}
+.prog-status{font-size:9px;padding:1px 6px;border-radius:20px;font-weight:700;margin-left:4px;}
+
+/* ── TABLE ── */
+.data-table{width:100%;border-collapse:collapse;}
+.data-table th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--light);padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);background:#FAFAFA;}
+.data-table td{font-size:12px;color:var(--text);padding:11px 14px;border-bottom:1px solid #F9FAFB;vertical-align:middle;}
+.data-table tr:hover td{background:#FAFAFA;}
+.data-table tr:last-child td{border-bottom:none;}
+
+/* ── UPLOAD ZONE ── */
+.upload-zone{border:2px dashed var(--border);border-radius:12px;padding:36px 24px;text-align:center;cursor:pointer;background:#FAFAFA;transition:all .2s;}
+.upload-zone:hover{border-color:var(--blue);background:var(--blue-light);}
+
+/* ── AI BOX ── */
+.ai-box{background:var(--primary-light);border:1.5px solid var(--primary-mid);border-radius:10px;padding:14px 18px;display:flex;align-items:flex-start;gap:10px;}
+.ai-dot{width:9px;height:9px;background:var(--primary-mid);border-radius:50%;flex-shrink:0;margin-top:3px;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.ai-text{font-size:12px;color:var(--primary);line-height:1.7;}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--card);border-radius:14px;width:500px;max-width:95vw;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.2);}
+.modal-hd{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.modal-hd h3{font-size:14px;font-weight:600;color:var(--text);}
+.modal-close{width:26px;height:26px;border-radius:6px;border:1px solid var(--border);background:var(--bg);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{background:var(--red-light);color:var(--red);}
+.modal-body{padding:20px;}
+.modal-foot{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;background:#FAFAFA;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:24px;background:#111827;color:#fff;padding:12px 18px;border-radius:10px;font-size:12px;font-weight:500;z-index:999;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateY(0);}
+.toast.success{background:var(--green);}
+.toast.error{background:var(--red);}
+.toast.info{background:var(--blue);}
+
+/* ── DONUT CHART ── */
+.donut-wrap{display:flex;align-items:center;gap:20px;}
+.donut-legend{flex:1;}
+.donut-leg-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:11px;}
+.donut-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.donut-leg-lbl{flex:1;color:var(--muted);}
+.donut-leg-val{font-weight:600;color:var(--text);}
+.donut-leg-pct{color:var(--muted);font-size:10px;}
+
+/* ── EXPENSE ROW ── */
+.exp-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F9FAFB;}
+.exp-row:last-child{border-bottom:none;}
+.exp-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.exp-name{flex:1;font-size:12px;color:var(--text);font-weight:500;}
+.exp-amt{font-size:12px;font-weight:700;color:var(--text);}
+.exp-pct{font-size:10px;color:var(--muted);width:35px;text-align:right;}
+
+/* ── TRANSACTION ROW ── */
+.txn-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #F9FAFB;}
+.txn-row:last-child{border-bottom:none;}
+.txn-ico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.txn-name{font-size:12px;font-weight:600;color:var(--text);}
+.txn-cat{font-size:10px;color:var(--muted);}
+.txn-date{font-size:10px;color:var(--muted);}
+.txn-amt-pos{font-size:13px;font-weight:700;color:var(--green);}
+.txn-amt-neg{font-size:13px;font-weight:700;color:var(--red);}
+
+/* ── SECTION TITLE ── */
+.sec-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:12px;}
+</style>
+</head>
+<body>
+
+<!-- ══════════ SIDEBAR ══════════ -->
+<div class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">W</div>
+    <div><div class="sb-name">WorkSphere</div><div class="sb-sub">v1.0 · Python + HTML</div></div>
+  </div>
+  <div class="sb-search">
+    <span class="sb-search-ico">🔍</span>
+    <input placeholder="Search modules…">
+  </div>
+  <div class="sb-nav">
+    <div class="nav-sec-lbl">Main</div>
+    <div class="ni" onclick="location.href='dashboard.html'"><span class="ni-ico">🏠</span><span class="ni-lbl">Dashboard</span></div>
+    <div class="ni" onclick="location.href='hr_module.html'"><span class="ni-ico">👥</span><span class="ni-lbl">HR</span><span class="ni-badge nb-blue">3</span></div>
+    <div class="ni active"><span class="ni-ico">💰</span><span class="ni-lbl">Finance</span></div>
+    <div class="ni locked"><span class="ni-ico">📊</span><span class="ni-lbl">Sales Report</span><span style="margin-left:auto;font-size:11px">🔒</span></div>
+    <div class="ni"><span class="ni-ico">🎓</span><span class="ni-lbl">Training</span><span class="ni-badge nb-amber">5</span></div>
+    <div class="ni locked"><span class="ni-ico">🪪</span><span class="ni-lbl">Emp Details</span><span style="margin-left:auto;font-size:11px">🔒</span></div>
+    <div class="ni"><span class="ni-ico">🏭</span><span class="ni-lbl">Asset Details</span></div>
+    <div class="nav-sec-lbl" style="margin-top:6px">Operations</div>
+    <div class="ni"><span class="ni-ico">🚌</span><span class="ni-lbl">Transit</span></div>
+    <div class="ni"><span class="ni-ico">📦</span><span class="ni-lbl">WMS</span></div>
+    <div class="ni locked"><span class="ni-ico">🚚</span><span class="ni-lbl">Logistics</span><span style="margin-left:auto;font-size:11px">🔒</span></div>
+    <div class="nav-sec-lbl" style="margin-top:6px">AI Tools</div>
+    <div class="ni"><span class="ni-ico">📋</span><span class="ni-lbl">Excel AI</span></div>
+    <div class="ni"><span class="ni-ico">💬</span><span class="ni-lbl">Ask AI</span></div>
+  </div>
+  <div class="sb-foot">
+    <div class="ni"><span class="ni-ico">⚙️</span><span class="ni-lbl">Settings</span></div>
+    <div class="user-row">
+      <div class="ava">SS</div>
+      <div><div class="u-name">Saurabh Saraswat</div><div class="u-role">Admin</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MAIN ══════════ -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-title">
+      <h1>Finance</h1>
+      <p id="tab-sub">Overview · KPIs · Revenue · Expenses · Budgets</p>
+    </div>
+    <div class="tb-r">
+      <!-- Month selector -->
+      <select id="month-select" onchange="changeMonth(this)" style="border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-size:12px;font-family:var(--font);outline:none;background:var(--bg);">
+        <option>May 2026</option><option>Apr 2026</option><option>Mar 2026</option><option>Q1 2026</option>
+      </select>
+      <div class="tb-ico" title="Notifications">🔔</div>
+      <div class="tb-ico" title="Export" onclick="showToast('📥 Report exported!','info')">📥</div>
+      <div class="tb-btn" onclick="location.href='dashboard.html'">← Dashboard</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- PAGE HEADER -->
+    <div class="pg-hd">
+      <div class="pg-ico" style="background:#EFF6FF;">💰</div>
+      <div style="flex:1">
+        <h2>Finance</h2>
+        <p>P&amp;L · Budgets · Excel AI summaries · Expense tracking · KPI monitoring</p>
+      </div>
+      <!-- Quick KPI strip -->
+      <div style="display:flex;gap:10px;">
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;text-align:center;min-width:80px;">
+          <div style="font-size:17px;font-weight:700;color:var(--blue)">₹84L</div>
+          <div style="font-size:9px;color:var(--muted);">Revenue</div>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;text-align:center;min-width:80px;">
+          <div style="font-size:17px;font-weight:700;color:var(--amber)">₹52L</div>
+          <div style="font-size:9px;color:var(--muted);">Expenses</div>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;text-align:center;min-width:80px;">
+          <div style="font-size:17px;font-weight:700;color:var(--green)">₹32L</div>
+          <div style="font-size:9px;color:var(--muted);">Net Profit</div>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;text-align:center;min-width:80px;">
+          <div style="font-size:17px;font-weight:700;color:var(--purple)">68%</div>
+          <div style="font-size:9px;color:var(--muted);">Budget Used</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <div class="tab active" id="tab-overview"  onclick="showTab('overview')">📊 Overview</div>
+      <div class="tab" id="tab-pl"               onclick="showTab('pl')">📋 P&amp;L Report</div>
+      <div class="tab" id="tab-budget"            onclick="showTab('budget')">🎯 Budget</div>
+      <div class="tab" id="tab-expenses"          onclick="showTab('expenses')">💳 Expenses</div>
+      <div class="tab" id="tab-excel"             onclick="showTab('excel')">🤖 Excel AI</div>
+      <div class="tab" id="tab-add"               onclick="showTab('add')">➕ Add Entry</div>
+    </div>
+
+    <!-- ══════ TAB 1: OVERVIEW ══════ -->
+    <div class="subpage active" id="sp-overview">
+
+      <!-- KPI CARDS -->
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-top-bar" style="background:var(--blue)"></div>
+          <div class="kpi-lbl">Total Revenue</div>
+          <div class="kpi-val">₹84.2L</div>
+          <div class="kpi-delta delta-up">▲ +14% vs last month</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top-bar" style="background:var(--amber)"></div>
+          <div class="kpi-lbl">Total Expenses</div>
+          <div class="kpi-val">₹51.7L</div>
+          <div class="kpi-delta delta-warn">▲ +8% vs last month</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top-bar" style="background:var(--green)"></div>
+          <div class="kpi-lbl">Net Profit</div>
+          <div class="kpi-val">₹32.5L</div>
+          <div class="kpi-delta delta-up">▲ 38.6% margin</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top-bar" style="background:var(--purple)"></div>
+          <div class="kpi-lbl">Budget Utilised</div>
+          <div class="kpi-val">68%</div>
+          <div class="kpi-delta" style="color:var(--muted)">32% remaining</div>
+        </div>
+      </div>
+
+      <!-- AI SUMMARY -->
+      <div class="ai-box" style="margin-bottom:16px;">
+        <div class="ai-dot"></div>
+        <div class="ai-text">
+          <strong>🤖 AI Summary — May 2026:</strong> Revenue grew 14% driven by North region outperforming by ₹6.2L. Payroll expenses rose due to 4 new hires in Engineering. Marketing spend was 12% under budget. Net profit margin improved to 38.6% — highest in last 6 months. <strong>Recommendation:</strong> Review Operations budget — currently 94% utilized with 2 weeks remaining.
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Revenue vs Expenses Chart -->
+        <div class="card">
+          <div class="card-hd">
+            <span class="card-title">Revenue vs Expenses — 6 months</span>
+            <span class="badge b-blue">● Live</span>
+          </div>
+          <div class="bar-chart-wrap" id="overview-chart"></div>
+          <div class="chart-legend">
+            <span style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px;"><span class="legend-dot" style="background:var(--blue)"></span>Revenue</span>
+            <span style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px;"><span class="legend-dot" style="background:var(--amber)"></span>Expenses</span>
+            <span style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px;"><span class="legend-dot" style="background:var(--green)"></span>Profit</span>
+          </div>
+        </div>
+
+        <!-- Expense Breakdown -->
+        <div class="card">
+          <div class="card-hd">
+            <span class="card-title">Expense Breakdown</span>
+            <span class="badge b-purple">May 2026</span>
+          </div>
+          <div id="exp-breakdown"></div>
+        </div>
+      </div>
+
+      <!-- Dept Budget Progress -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-hd">
+          <span class="card-title">Department Budget vs Actual</span>
+          <button class="btn-outline btn-sm" onclick="showTab('budget')">View All →</button>
+        </div>
+        <div id="dept-progress"></div>
+      </div>
+
+      <!-- Recent Transactions -->
+      <div class="card">
+        <div class="card-hd">
+          <span class="card-title">Recent Transactions</span>
+          <button class="btn-outline btn-sm" onclick="showTab('expenses')">View All →</button>
+        </div>
+        <div id="recent-txn"></div>
+      </div>
+
+    </div><!-- /overview -->
+
+    <!-- ══════ TAB 2: P&L REPORT ══════ -->
+    <div class="subpage" id="sp-pl">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div class="sec-title">Profit & Loss — May 2026</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-outline btn-sm" onclick="showToast('📥 P&L exported as PDF','info')">📥 Export PDF</button>
+          <button class="btn-outline btn-sm" onclick="showToast('📊 Exported to Excel','info')">📊 Export Excel</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hd"><span class="card-title">Income Statement</span><span class="badge b-green">May 2026</span></div>
+          <table class="data-table">
+            <thead><tr><th>Category</th><th>This Month</th><th>Last Month</th><th>Change</th></tr></thead>
+            <tbody>
+              <tr style="background:#F0FDF4;"><td style="font-weight:700;color:var(--green);">REVENUE</td><td></td><td></td><td></td></tr>
+              <tr><td style="padding-left:24px;">Product Sales</td><td>₹62.4L</td><td>₹55.2L</td><td style="color:var(--green);">▲ +13%</td></tr>
+              <tr><td style="padding-left:24px;">Service Revenue</td><td>₹14.8L</td><td>₹12.1L</td><td style="color:var(--green);">▲ +22%</td></tr>
+              <tr><td style="padding-left:24px;">Other Income</td><td>₹7.0L</td><td>₹6.5L</td><td style="color:var(--green);">▲ +8%</td></tr>
+              <tr style="background:#F0FDF4;"><td style="font-weight:700;">Total Revenue</td><td style="font-weight:700;color:var(--blue);">₹84.2L</td><td>₹73.8L</td><td style="color:var(--green);font-weight:700;">▲ +14%</td></tr>
+              <tr style="background:#FEF2F2;"><td style="font-weight:700;color:var(--red);">EXPENSES</td><td></td><td></td><td></td></tr>
+              <tr><td style="padding-left:24px;">Payroll</td><td>₹28.0L</td><td>₹24.5L</td><td style="color:var(--red);">▲ +14%</td></tr>
+              <tr><td style="padding-left:24px;">Operations</td><td>₹9.8L</td><td>₹9.2L</td><td style="color:var(--red);">▲ +7%</td></tr>
+              <tr><td style="padding-left:24px;">Marketing</td><td>₹6.2L</td><td>₹7.1L</td><td style="color:var(--green);">▼ -13%</td></tr>
+              <tr><td style="padding-left:24px;">IT & Infra</td><td>₹4.7L</td><td>₹4.5L</td><td style="color:var(--red);">▲ +4%</td></tr>
+              <tr><td style="padding-left:24px;">Other</td><td>₹3.0L</td><td>₹2.8L</td><td style="color:var(--red);">▲ +7%</td></tr>
+              <tr style="background:#FEF2F2;"><td style="font-weight:700;">Total Expenses</td><td style="font-weight:700;color:var(--amber);">₹51.7L</td><td>₹48.1L</td><td style="color:var(--red);font-weight:700;">▲ +8%</td></tr>
+              <tr style="background:#EFF6FF;"><td style="font-weight:700;font-size:13px;">Net Profit</td><td style="font-weight:700;font-size:14px;color:var(--blue);">₹32.5L</td><td>₹25.7L</td><td style="color:var(--green);font-weight:700;">▲ +26%</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <!-- Margin Cards -->
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div class="kpi-card"><div class="kpi-top-bar" style="background:var(--green)"></div><div class="kpi-lbl">Gross Margin</div><div class="kpi-val">62%</div><div class="kpi-delta delta-up">▲ +3% vs last</div></div>
+            <div class="kpi-card"><div class="kpi-top-bar" style="background:var(--blue)"></div><div class="kpi-lbl">Net Margin</div><div class="kpi-val">38.6%</div><div class="kpi-delta delta-up">▲ Best in 6mo</div></div>
+            <div class="kpi-card"><div class="kpi-top-bar" style="background:var(--amber)"></div><div class="kpi-lbl">Cost Ratio</div><div class="kpi-val">61.4%</div><div class="kpi-delta delta-up">▼ Improving</div></div>
+            <div class="kpi-card"><div class="kpi-top-bar" style="background:var(--purple)"></div><div class="kpi-lbl">YTD Revenue</div><div class="kpi-val">₹4.2Cr</div><div class="kpi-delta delta-up">▲ On track</div></div>
+          </div>
+
+          <!-- Monthly trend mini chart -->
+          <div class="card">
+            <div class="card-hd"><span class="card-title">Profit Trend — 6 months</span></div>
+            <div style="display:flex;align-items:flex-end;gap:8px;height:90px;" id="profit-chart"></div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /pl -->
+
+    <!-- ══════ TAB 3: BUDGET ══════ -->
+    <div class="subpage" id="sp-budget">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div class="sec-title">Department Budget Tracker — May 2026</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-primary btn-sm" onclick="openBudgetModal()">✏️ Update Budget</button>
+          <button class="btn-outline btn-sm" onclick="showToast('📥 Budget report exported','info')">📥 Export</button>
+        </div>
+      </div>
+
+      <!-- Budget Overview Cards -->
+      <div class="grid-4" style="margin-bottom:18px;">
+        <div class="kpi-card"><div class="kpi-top-bar" style="background:var(--blue)"></div><div class="kpi-lbl">Total Budget</div><div class="kpi-val">₹76L</div><div class="kpi-delta" style="color:var(--muted)">For May 2026</div></div>
+        <div class="kpi-card"><div class="kpi-top-bar" style="background:var(--amber)"></div><div class="kpi-lbl">Spent So Far</div><div class="kpi-val">₹51.7L</div><div class="kpi-delta delta-warn">68% utilized</div></div>
+        <div class="kpi-card"><div class="kpi-top-bar" style="background:var(--green)"></div><div class="kpi-lbl">Remaining</div><div class="kpi-val">₹24.3L</div><div class="kpi-delta delta-up">32% available</div></div>
+        <div class="kpi-card"><div class="kpi-top-bar" style="background:var(--red)"></div><div class="kpi-lbl">Over Budget</div><div class="kpi-val">1 dept</div><div class="kpi-delta delta-dn">Operations ⚠</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span class="card-title">Department Budget vs Actual Spend</span><span class="badge b-amber">May 2026</span></div>
+        <table class="data-table">
+          <thead>
+            <tr><th>Department</th><th>Budget Allocated</th><th>Actual Spend</th><th>Remaining</th><th>% Used</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="budget-tbody">
+            <tr>
+              <td style="font-weight:600;">Engineering</td>
+              <td>₹22L</td><td>₹24L</td><td style="color:var(--red);font-weight:600;">-₹2L</td>
+              <td><div style="display:flex;align-items:center;gap:6px;"><div style="flex:1;height:5px;background:var(--bg);border-radius:3px;overflow:hidden;"><div style="width:109%;height:100%;background:var(--red);border-radius:3px;"></div></div><span style="font-size:10px;font-weight:700;color:var(--red);">109%</span></div></td>
+              <td><span class="badge b-red">Over Budget</span></td>
+              <td><button class="btn-outline btn-sm" onclick="openBudgetModal('Engineering')">Edit</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;">Sales</td>
+              <td>₹15L</td><td>₹13L</td><td style="color:var(--green);font-weight:600;">₹2L</td>
+              <td><div style="display:flex;align-items:center;gap:6px;"><div style="flex:1;height:5px;background:var(--bg);border-radius:3px;overflow:hidden;"><div style="width:87%;height:100%;background:var(--green);border-radius:3px;"></div></div><span style="font-size:10px;font-weight:700;color:var(--green);">87%</span></div></td>
+              <td><span class="badge b-green">On Track</span></td>
+              <td><button class="btn-outline btn-sm" onclick="openBudgetModal('Sales')">Edit</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;">HR</td>
+              <td>₹8L</td><td>₹6.8L</td><td style="color:var(--green);font-weight:600;">₹1.2L</td>
+              <td><div style="display:flex;align-items:center;gap:6px;"><div style="flex:1;height:5px;background:var(--bg);border-radius:3px;overflow:hidden;"><div style="width:85%;height:100%;background:var(--blue);border-radius:3px;"></div></div><span style="font-size:10px;font-weight:700;color:var(--blue);">85%</span></div></td>
+              <td><span class="badge b-blue">On Track</span></td>
+              <td><button class="btn-outline btn-sm" onclick="openBudgetModal('HR')">Edit</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;">Marketing</td>
+              <td>₹12L</td><td>₹7.8L</td><td style="color:var(--green);font-weight:600;">₹4.2L</td>
+              <td><div style="display:flex;align-items:center;gap:6px;"><div style="flex:1;height:5px;background:var(--bg);border-radius:3px;overflow:hidden;"><div style="width:65%;height:100%;background:var(--green);border-radius:3px;"></div></div><span style="font-size:10px;font-weight:700;color:var(--green);">65%</span></div></td>
+              <td><span class="badge b-green">Under Budget</span></td>
+              <td><button class="btn-outline btn-sm" onclick="openBudgetModal('Marketing')">Edit</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;">Operations</td>
+              <td>₹10L</td><td>₹9.4L</td><td style="color:var(--amber);font-weight:600;">₹0.6L</td>
+              <td><div style="display:flex;align-items:center;gap:6px;"><div style="flex:1;height:5px;background:var(--bg);border-radius:3px;overflow:hidden;"><div style="width:94%;height:100%;background:var(--amber);border-radius:3px;"></div></div><span style="font-size:10px;font-weight:700;color:var(--amber);">94%</span></div></td>
+              <td><span class="badge b-amber">⚠ Warning</span></td>
+              <td><button class="btn-outline btn-sm" onclick="openBudgetModal('Operations')">Edit</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;">IT &amp; Infra</td>
+              <td>₹9L</td><td>₹6.2L</td><td style="color:var(--green);font-weight:600;">₹2.8L</td>
+              <td><div style="display:flex;align-items:center;gap:6px;"><div style="flex:1;height:5px;background:var(--bg);border-radius:3px;overflow:hidden;"><div style="width:69%;height:100%;background:var(--blue);border-radius:3px;"></div></div><span style="font-size:10px;font-weight:700;color:var(--blue);">69%</span></div></td>
+              <td><span class="badge b-blue">On Track</span></td>
+              <td><button class="btn-outline btn-sm" onclick="openBudgetModal('IT')">Edit</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div><!-- /budget -->
+
+    <!-- ══════ TAB 4: EXPENSES ══════ -->
+    <div class="subpage" id="sp-expenses">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:10px;">
+        <span style="font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;">Filter:</span>
+        <select style="border:1px solid var(--border);border-radius:7px;padding:7px 10px;font-size:12px;font-family:var(--font);outline:none;background:var(--bg);" onchange="showToast('🔍 Filter applied')">
+          <option>All Categories</option><option>Payroll</option><option>Operations</option><option>Marketing</option><option>IT</option>
+        </select>
+        <select style="border:1px solid var(--border);border-radius:7px;padding:7px 10px;font-size:12px;font-family:var(--font);outline:none;background:var(--bg);" onchange="showToast('🔍 Filter applied')">
+          <option>All Departments</option><option>Engineering</option><option>Sales</option><option>HR</option><option>Marketing</option>
+        </select>
+        <select style="border:1px solid var(--border);border-radius:7px;padding:7px 10px;font-size:12px;font-family:var(--font);outline:none;background:var(--bg);">
+          <option>May 2026</option><option>Apr 2026</option><option>Mar 2026</option>
+        </select>
+        <input type="text" placeholder="🔍 Search transactions…" style="border:1px solid var(--border);border-radius:7px;padding:7px 10px;font-size:12px;font-family:var(--font);outline:none;background:var(--bg);width:200px;">
+        <div style="flex:1;"></div>
+        <button class="btn-primary btn-sm" onclick="openAddExpenseModal()">+ Add Expense</button>
+        <button class="btn-outline btn-sm" onclick="showToast('📥 Expenses exported','info')">📥 Export</button>
+      </div>
+
+      <div class="card" style="padding:0;">
+        <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:13px;font-weight:600;color:var(--text);">All Transactions <span style="color:var(--muted);font-weight:400;font-size:12px;">(24 this month)</span></span>
+          <span style="font-size:11px;color:var(--muted);">Total: <strong style="color:var(--red);">-₹51.7L</strong></span>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr><th>Date</th><th>Description</th><th>Category</th><th>Department</th><th>Amount</th><th>Type</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="expenses-tbody">
+            <tr>
+              <td style="color:var(--muted);">28 May</td>
+              <td><div style="font-weight:600;">Salary Disbursal — Engineering</div><div style="font-size:10px;color:var(--muted);">24 employees · NEFT</div></td>
+              <td><span class="badge b-purple">Payroll</span></td>
+              <td>Engineering</td>
+              <td class="txn-amt-neg">-₹18.4L</td>
+              <td><span class="badge b-red">Debit</span></td>
+              <td><span class="badge b-green">Processed</span></td>
+              <td><button class="btn-outline btn-sm" onclick="showToast('📋 Opening transaction details')">View</button></td>
+            </tr>
+            <tr>
+              <td style="color:var(--muted);">27 May</td>
+              <td><div style="font-weight:600;">Client Payment — TechCorp Ltd</div><div style="font-size:10px;color:var(--muted);">Invoice #INV-2026-0145</div></td>
+              <td><span class="badge b-blue">Revenue</span></td>
+              <td>Sales</td>
+              <td class="txn-amt-pos">+₹12.5L</td>
+              <td><span class="badge b-green">Credit</span></td>
+              <td><span class="badge b-green">Received</span></td>
+              <td><button class="btn-outline btn-sm" onclick="showToast('📋 Opening transaction details')">View</button></td>
+            </tr>
+            <tr>
+              <td style="color:var(--muted);">26 May</td>
+              <td><div style="font-weight:600;">AWS Cloud Services</div><div style="font-size:10px;color:var(--muted);">Monthly subscription</div></td>
+              <td><span class="badge b-amber">IT &amp; Infra</span></td>
+              <td>IT</td>
+              <td class="txn-amt-neg">-₹1.2L</td>
+              <td><span class="badge b-red">Debit</span></td>
+              <td><span class="badge b-green">Processed</span></td>
+              <td><button class="btn-outline btn-sm" onclick="showToast('📋 Opening transaction details')">View</button></td>
+            </tr>
+            <tr>
+              <td style="color:var(--muted);">25 May</td>
+              <td><div style="font-weight:600;">Google Ads Campaign</div><div style="font-size:10px;color:var(--muted);">Q2 digital marketing</div></td>
+              <td><span class="badge b-purple">Marketing</span></td>
+              <td>Marketing</td>
+              <td class="txn-amt-neg">-₹2.8L</td>
+              <td><span class="badge b-red">Debit</span></td>
+              <td><span class="badge b-amber">Pending</span></td>
+              <td><button class="btn-outline btn-sm" onclick="showToast('📋 Opening transaction details')">View</button></td>
+            </tr>
+            <tr>
+              <td style="color:var(--muted);">24 May</td>
+              <td><div style="font-weight:600;">Client Payment — Infosys</div><div style="font-size:10px;color:var(--muted);">Invoice #INV-2026-0142</div></td>
+              <td><span class="badge b-blue">Revenue</span></td>
+              <td>Sales</td>
+              <td class="txn-amt-pos">+₹8.7L</td>
+              <td><span class="badge b-green">Credit</span></td>
+              <td><span class="badge b-green">Received</span></td>
+              <td><button class="btn-outline btn-sm" onclick="showToast('📋 Opening transaction details')">View</button></td>
+            </tr>
+            <tr>
+              <td style="color:var(--muted);">23 May</td>
+              <td><div style="font-weight:600;">Office Rent — Gurugram</div><div style="font-size:10px;color:var(--muted);">May 2026 lease</div></td>
+              <td><span class="badge b-gray">Operations</span></td>
+              <td>Operations</td>
+              <td class="txn-amt-neg">-₹3.5L</td>
+              <td><span class="badge b-red">Debit</span></td>
+              <td><span class="badge b-green">Processed</span></td>
+              <td><button class="btn-outline btn-sm" onclick="showToast('📋 Opening transaction details')">View</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div><!-- /expenses -->
+
+    <!-- ══════ TAB 5: EXCEL AI ══════ -->
+    <div class="subpage" id="sp-excel">
+      <div class="grid-2">
+        <div>
+          <!-- Upload Zone -->
+          <div class="upload-zone" id="excel-upload-zone" onclick="document.getElementById('excel-file').click()" style="margin-bottom:14px;">
+            <input type="file" id="excel-file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelUpload(event)">
+            <div style="font-size:38px;margin-bottom:10px;">📊</div>
+            <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:6px;">Drop your Excel / CSV file here</div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:16px;">AI will auto-read it, summarise key numbers, flag anomalies</div>
+            <button class="btn-primary" onclick="event.stopPropagation()">📂 Browse File</button>
+            <div style="font-size:10px;color:var(--light);margin-top:10px;">.xlsx · .xls · .csv · Max 10MB</div>
+          </div>
+
+          <!-- What AI can do -->
+          <div class="card">
+            <div class="card-hd"><span class="card-title">What AI will do with your file</span></div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:flex-start;gap:10px;padding:10px;background:var(--bg);border-radius:8px;">
+                <span style="font-size:16px;">📋</span>
+                <div><div style="font-size:12px;font-weight:600;color:var(--text);">Auto Summary</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">Generates plain-English summary of all key numbers, totals, averages</div></div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:10px;padding:10px;background:var(--bg);border-radius:8px;">
+                <span style="font-size:16px;">🚨</span>
+                <div><div style="font-size:12px;font-weight:600;color:var(--text);">Anomaly Detection</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">Flags unusual values, spikes, missing data, potential errors</div></div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:10px;padding:10px;background:var(--bg);border-radius:8px;">
+                <span style="font-size:16px;">📈</span>
+                <div><div style="font-size:12px;font-weight:600;color:var(--text);">Trend Analysis</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">Identifies patterns, growth trends, seasonal variations</div></div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:10px;padding:10px;background:var(--bg);border-radius:8px;">
+                <span style="font-size:16px;">💡</span>
+                <div><div style="font-size:12px;font-weight:600;color:var(--text);">AI Recommendations</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">Cost-saving suggestions, budget reallocation ideas, forecasts</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Result (demo) -->
+        <div>
+          <div class="card" style="margin-bottom:14px;">
+            <div class="card-hd">
+              <span class="card-title">AI Analysis Result</span>
+              <span class="badge b-green" id="excel-status">● Demo Mode</span>
+            </div>
+            <div id="excel-ai-result">
+              <div class="ai-box" style="margin-bottom:12px;">
+                <div class="ai-dot"></div>
+                <div class="ai-text">
+                  <strong>Upload your Excel file</strong> to get a real AI analysis. Here's what a result looks like 👇
+                </div>
+              </div>
+              <div style="background:var(--bg);border-radius:8px;padding:14px;font-size:12px;line-height:1.9;color:var(--text);">
+                <strong>📊 File:</strong> Q1_Finance_Report.xlsx (3 sheets, 847 rows)<br>
+                <strong>📋 Summary:</strong> Total revenue ₹2.4Cr across 3 months. March was the strongest month at ₹84L. Average monthly expense ₹48L with payroll comprising 54%.<br>
+                <strong>🚨 Anomalies Found:</strong> Row 142 — Marketing expense unusually high (₹4.8L vs avg ₹2.1L). Row 289 — Duplicate transaction detected for ₹1.2L on 15-Mar.<br>
+                <strong>📈 Trend:</strong> Revenue growing at 8% month-over-month. Operations cost rising 3% — recommend review.<br>
+                <strong>💡 Recommendation:</strong> Reallocate ₹2L from Marketing (underspent) to Engineering (over budget). Expected saving: ₹1.8L/month.
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Query Box -->
+          <div class="card">
+            <div class="card-hd"><span class="card-title">Ask AI about your Finance data</span></div>
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <input type="text" id="ai-query-input" placeholder="e.g. Which department overspent this quarter?" style="flex:1;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13px;font-family:var(--font);outline:none;background:var(--bg);" onkeydown="if(event.key==='Enter')askAI()">
+              <button class="btn-primary" onclick="askAI()">Ask →</button>
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Try these questions:</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;" id="ai-chips">
+              <span style="font-size:11px;padding:4px 10px;background:var(--bg);border:1px solid var(--border);border-radius:20px;color:var(--muted);cursor:pointer;" onclick="askAIQuery(this)">"Which dept overspent?"</span>
+              <span style="font-size:11px;padding:4px 10px;background:var(--bg);border:1px solid var(--border);border-radius:20px;color:var(--muted);cursor:pointer;" onclick="askAIQuery(this)">"Forecast June expenses"</span>
+              <span style="font-size:11px;padding:4px 10px;background:var(--bg);border:1px solid var(--border);border-radius:20px;color:var(--muted);cursor:pointer;" onclick="askAIQuery(this)">"Flag anomalies in expenses"</span>
+              <span style="font-size:11px;padding:4px 10px;background:var(--bg);border:1px solid var(--border);border-radius:20px;color:var(--muted);cursor:pointer;" onclick="askAIQuery(this)">"Compare Q1 vs Q2"</span>
+            </div>
+            <div id="ai-answer" style="margin-top:12px;display:none;background:var(--primary-light);border-radius:8px;padding:12px;font-size:12px;color:var(--primary);line-height:1.7;"></div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /excel -->
+
+    <!-- ══════ TAB 6: ADD ENTRY ══════ -->
+    <div class="subpage" id="sp-add">
+      <div class="grid-2">
+        <!-- Add Income / Expense Form -->
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div style="background:var(--blue);padding:14px 18px;">
+            <div style="font-size:14px;font-weight:600;color:#fff;">➕ Add New Finance Entry</div>
+            <div style="font-size:11px;color:rgba(255,255,255,.75);margin-top:2px;">Revenue or Expense — saved to MySQL automatically</div>
+          </div>
+          <div style="padding:18px;">
+            <div style="display:flex;gap:0;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:4px;margin-bottom:16px;width:fit-content;">
+              <div id="type-income" onclick="setEntryType('income')" style="padding:7px 20px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;background:var(--card);color:var(--green);box-shadow:0 1px 4px rgba(0,0,0,.08);">💚 Income</div>
+              <div id="type-expense" onclick="setEntryType('expense')" style="padding:7px 20px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted);">❤️ Expense</div>
+            </div>
+            <div class="form-row" style="margin-bottom:12px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Description *</label>
+                <input id="entry-desc" type="text" placeholder="e.g. Client payment from ABC Corp">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Amount (₹) *</label>
+                <input id="entry-amount" type="number" placeholder="e.g. 150000">
+              </div>
+            </div>
+            <div class="form-row" style="margin-bottom:12px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Category *</label>
+                <select id="entry-category">
+                  <option value="">Select category</option>
+                  <option>Revenue — Product Sales</option>
+                  <option>Revenue — Services</option>
+                  <option>Payroll</option>
+                  <option>Operations</option>
+                  <option>Marketing</option>
+                  <option>IT &amp; Infrastructure</option>
+                  <option>Travel &amp; Conveyance</option>
+                  <option>Office Supplies</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Department *</label>
+                <select id="entry-dept">
+                  <option value="">Select department</option>
+                  <option>Engineering</option>
+                  <option>Sales</option>
+                  <option>HR</option>
+                  <option>Finance</option>
+                  <option>Marketing</option>
+                  <option>Operations</option>
+                  <option>IT</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row" style="margin-bottom:12px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Date *</label>
+                <input id="entry-date" type="date" value="2026-05-29">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Payment Mode</label>
+                <select id="entry-mode">
+                  <option>NEFT / RTGS</option>
+                  <option>Cheque</option>
+                  <option>Cash</option>
+                  <option>UPI</option>
+                  <option>Credit Card</option>
+                  <option>Bank Transfer</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:12px;">
+              <label>Invoice / Reference Number</label>
+              <input id="entry-invoice" type="text" placeholder="e.g. INV-2026-0156">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Notes / Remarks</label>
+              <textarea id="entry-notes" placeholder="Any additional details about this transaction…" style="min-height:70px;"></textarea>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--border);background:#FAFAFA;">
+            <button class="btn-outline" onclick="clearEntryForm()">Clear</button>
+            <button class="btn-outline" onclick="showToast('💾 Draft saved')">💾 Save Draft</button>
+            <button class="btn-primary" onclick="saveEntry()">✅ Save Entry</button>
+          </div>
+        </div>
+
+        <!-- Recent entries + summary -->
+        <div>
+          <div class="card" style="margin-bottom:14px;">
+            <div class="card-hd"><span class="card-title">Recently Added</span></div>
+            <div id="recent-entries">
+              <div class="txn-row">
+                <div class="txn-ico" style="background:#DCFCE7;">💚</div>
+                <div style="flex:1;"><div class="txn-name">Client Payment — TechCorp</div><div class="txn-cat">Revenue · Sales · 28 May</div></div>
+                <span class="txn-amt-pos">+₹12.5L</span>
+              </div>
+              <div class="txn-row">
+                <div class="txn-ico" style="background:#FEE2E2;">❤️</div>
+                <div style="flex:1;"><div class="txn-name">AWS Cloud Services</div><div class="txn-cat">IT & Infra · IT · 26 May</div></div>
+                <span class="txn-amt-neg">-₹1.2L</span>
+              </div>
+              <div class="txn-row">
+                <div class="txn-ico" style="background:#FEE2E2;">❤️</div>
+                <div style="flex:1;"><div class="txn-name">Google Ads Campaign</div><div class="txn-cat">Marketing · Marketing · 25 May</div></div>
+                <span class="txn-amt-neg">-₹2.8L</span>
+              </div>
+            </div>
+          </div>
+          <div class="grid-2" style="gap:10px;">
+            <div class="kpi-card"><div class="kpi-top-bar" style="background:var(--green)"></div><div class="kpi-lbl">Total Income Added</div><div class="kpi-val">₹84.2L</div><div class="kpi-delta delta-up">This month</div></div>
+            <div class="kpi-card"><div class="kpi-top-bar" style="background:var(--red)"></div><div class="kpi-lbl">Total Expenses Added</div><div class="kpi-val">₹51.7L</div><div class="kpi-delta delta-warn">This month</div></div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /add -->
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- BUDGET MODAL -->
+<div class="modal-overlay" id="budget-modal">
+  <div class="modal">
+    <div class="modal-hd">
+      <h3>✏️ Update Budget — <span id="budget-dept-name">Department</span></h3>
+      <div class="modal-close" onclick="closeModal('budget-modal')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row" style="margin-bottom:12px;">
+        <div class="form-group" style="margin-bottom:0;"><label>Department</label><input id="budget-dept" type="text" readonly style="background:#F9FAFB;"></div>
+        <div class="form-group" style="margin-bottom:0;"><label>Month</label><select><option>May 2026</option><option>June 2026</option></select></div>
+      </div>
+      <div class="form-row" style="margin-bottom:12px;">
+        <div class="form-group" style="margin-bottom:0;"><label>Current Budget (₹)</label><input id="budget-current" type="text" readonly style="background:#F9FAFB;"></div>
+        <div class="form-group" style="margin-bottom:0;"><label>New Budget (₹) *</label><input id="budget-new" type="number" placeholder="Enter new budget amount"></div>
+      </div>
+      <div class="form-group" style="margin-bottom:0;"><label>Reason for change</label><textarea placeholder="Why is the budget being updated?…" style="min-height:60px;width:100%;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13px;font-family:var(--font);outline:none;background:var(--bg);resize:none;"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal('budget-modal')">Cancel</button>
+      <button class="btn-primary" onclick="saveBudget()">💾 Update Budget</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD EXPENSE MODAL -->
+<div class="modal-overlay" id="add-expense-modal">
+  <div class="modal">
+    <div class="modal-hd">
+      <h3>➕ Quick Add Expense</h3>
+      <div class="modal-close" onclick="closeModal('add-expense-modal')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row" style="margin-bottom:12px;">
+        <div class="form-group" style="margin-bottom:0;"><label>Description *</label><input type="text" id="qe-desc" placeholder="Expense description"></div>
+        <div class="form-group" style="margin-bottom:0;"><label>Amount (₹) *</label><input type="number" id="qe-amt" placeholder="Amount"></div>
+      </div>
+      <div class="form-row" style="margin-bottom:0;">
+        <div class="form-group" style="margin-bottom:0;"><label>Category</label><select id="qe-cat"><option>Operations</option><option>Payroll</option><option>Marketing</option><option>IT</option></select></div>
+        <div class="form-group" style="margin-bottom:0;"><label>Department</label><select id="qe-dept"><option>Engineering</option><option>Sales</option><option>HR</option><option>Marketing</option></select></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal('add-expense-modal')">Cancel</button>
+      <button class="btn-primary" onclick="saveQuickExpense()">✅ Add Expense</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ─── CHARTS DATA ─── */
+const months = ['Dec','Jan','Feb','Mar','Apr','May'];
+const rev    = [62, 68, 71, 75, 74, 84];
+const exp    = [40, 43, 46, 48, 47, 52];
+const profit = [22, 25, 25, 27, 27, 32];
+const maxV   = Math.max(...rev);
+
+/* Overview Chart */
+const oc = document.getElementById('overview-chart');
+months.forEach((m,i) => {
+  oc.innerHTML += `<div class="bar-group">
+    <div class="bars-inner">
+      <div class="bar-rev" style="height:${Math.round(rev[i]/maxV*110)}px"></div>
+      <div class="bar-exp" style="height:${Math.round(exp[i]/maxV*110)}px"></div>
+      <div style="width:9px;background:#22C55E;border-radius:3px 3px 0 0;height:${Math.round(profit[i]/maxV*110)}px"></div>
+    </div>
+    <div class="bar-lbl">${m}</div>
+  </div>`;
+});
+
+/* Profit Chart */
+const pc = document.getElementById('profit-chart');
+if(pc){
+  profit.forEach((p,i)=>{
+    pc.innerHTML += `<div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+      <div style="width:100%;background:#22C55E;border-radius:3px 3px 0 0;height:${Math.round(p/32*80)}px;"></div>
+      <div style="font-size:9px;color:var(--light);margin-top:4px;">${months[i]}</div>
+      <div style="font-size:9px;font-weight:600;color:var(--green);">₹${p}L</div>
+    </div>`;
+  });
+}
+
+/* Expense Breakdown */
+const expenses = [
+  {name:'Payroll',    pct:54, amt:'₹28L', color:'#2563EB'},
+  {name:'Operations', pct:19, amt:'₹9.8L',color:'#D97706'},
+  {name:'Marketing',  pct:12, amt:'₹6.2L',color:'#7C3AED'},
+  {name:'IT & Infra', pct:9,  amt:'₹4.7L',color:'#16A34A'},
+  {name:'Other',      pct:6,  amt:'₹3L',  color:'#9CA3AF'},
+];
+const eb = document.getElementById('exp-breakdown');
+if(eb) expenses.forEach(e => {
+  eb.innerHTML += `<div class="exp-row">
+    <div class="exp-dot" style="background:${e.color}"></div>
+    <span class="exp-name">${e.name}</span>
+    <div style="flex:2;height:5px;background:var(--bg);border-radius:3px;overflow:hidden;margin:0 8px;">
+      <div style="width:${e.pct}%;height:100%;background:${e.color};border-radius:3px;"></div>
+    </div>
+    <span class="exp-pct">${e.pct}%</span>
+    <span class="exp-amt">${e.amt}</span>
+  </div>`;
+});
+
+/* Dept Progress */
+const depts = [
+  {name:'Engineering',pct:109,color:'#DC2626',status:'Over'},
+  {name:'Sales',      pct:87, color:'#16A34A',status:'Good'},
+  {name:'HR',         pct:85, color:'#2563EB',status:'Good'},
+  {name:'Marketing',  pct:65, color:'#16A34A',status:'Good'},
+  {name:'Operations', pct:94, color:'#D97706',status:'Warn'},
+];
+const dp = document.getElementById('dept-progress');
+if(dp) depts.forEach(d => {
+  dp.innerHTML += `<div class="prog-row">
+    <span class="prog-lbl">${d.name}</span>
+    <div class="prog-track"><div class="prog-fill" style="width:${Math.min(d.pct,100)}%;background:${d.color}"></div></div>
+    <span class="prog-val" style="color:${d.color}">${d.pct}%</span>
+    <span class="prog-status" style="background:${d.pct>100?'#FEE2E2':d.pct>90?'#FEF3C7':'#DCFCE7'};color:${d.pct>100?'#991B1B':d.pct>90?'#92400E':'#166534'}">${d.pct>100?'Over':d.pct>90?'Warn':'OK'}</span>
+  </div>`;
+});
+
+/* Recent Transactions */
+const txns = [
+  {ico:'💚',bg:'#DCFCE7',name:'Client Payment — TechCorp',cat:'Revenue · Sales',date:'28 May',amt:'+₹12.5L',pos:true},
+  {ico:'❤️',bg:'#FEE2E2',name:'Salary Disbursal',cat:'Payroll · Engineering',date:'28 May',amt:'-₹18.4L',pos:false},
+  {ico:'❤️',bg:'#FEE2E2',name:'AWS Cloud Services',cat:'IT & Infra · IT',date:'26 May',amt:'-₹1.2L',pos:false},
+  {ico:'💚',bg:'#DCFCE7',name:'Client Payment — Infosys',cat:'Revenue · Sales',date:'24 May',amt:'+₹8.7L',pos:true},
+];
+const rt = document.getElementById('recent-txn');
+if(rt) txns.forEach(t=>{
+  rt.innerHTML += `<div class="txn-row">
+    <div class="txn-ico" style="background:${t.bg}">${t.ico}</div>
+    <div style="flex:1"><div class="txn-name">${t.name}</div><div class="txn-cat">${t.cat} · ${t.date}</div></div>
+    <span class="${t.pos?'txn-amt-pos':'txn-amt-neg'}">${t.amt}</span>
+  </div>`;
+});
+
+/* ─── TABS ─── */
+const subs = {
+  'overview':'Overview · KPIs · Revenue · Expenses · Budgets',
+  'pl':      'P&L Report · Income Statement · Margins',
+  'budget':  'Budget Tracker · Department allocation vs spend',
+  'expenses':'Expense Tracker · All transactions · Filters',
+  'excel':   'Excel AI · Upload spreadsheet for instant AI analysis',
+  'add':     'Add Entry · Record new income or expense',
+};
+function showTab(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.subpage').forEach(s=>s.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.getElementById('sp-'+id).classList.add('active');
+  document.getElementById('tab-sub').textContent = subs[id]||'';
+}
+
+/* ─── TOAST ─── */
+function showToast(msg,type='success'){
+  const t = document.getElementById('toast');
+  t.textContent=msg; t.className='toast '+type+' show';
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+/* ─── MODAL ─── */
+function showModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+/* ─── BUDGET MODAL ─── */
+const budgetMap={'Engineering':'₹22L','Sales':'₹15L','HR':'₹8L','Marketing':'₹12L','Operations':'₹10L','IT':'₹9L'};
+function openBudgetModal(dept='Engineering'){
+  document.getElementById('budget-dept-name').textContent=dept;
+  document.getElementById('budget-dept').value=dept;
+  document.getElementById('budget-current').value=budgetMap[dept]||'';
+  document.getElementById('budget-new').value='';
+  showModal('budget-modal');
+}
+function saveBudget(){
+  const newB=document.getElementById('budget-new').value;
+  if(!newB){showToast('Please enter new budget amount','error');return;}
+  closeModal('budget-modal');
+  showToast('✅ Budget updated to ₹'+Number(newB).toLocaleString()+'!');
+}
+
+/* ─── ADD EXPENSE MODAL ─── */
+function openAddExpenseModal(){showModal('add-expense-modal');}
+function saveQuickExpense(){
+  const desc=document.getElementById('qe-desc').value.trim();
+  const amt=document.getElementById('qe-amt').value;
+  if(!desc||!amt){showToast('Please fill all required fields','error');return;}
+  // add to expenses table
+  const tbody=document.getElementById('expenses-tbody');
+  const today=new Date();
+  const dateStr=today.getDate()+' '+ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][today.getMonth()];
+  const newRow=`<tr>
+    <td style="color:var(--muted);">${dateStr}</td>
+    <td><div style="font-weight:600;">${desc}</div><div style="font-size:10px;color:var(--muted);">${document.getElementById('qe-cat').value}</div></td>
+    <td><span class="badge b-amber">${document.getElementById('qe-cat').value}</span></td>
+    <td>${document.getElementById('qe-dept').value}</td>
+    <td class="txn-amt-neg">-₹${Number(amt).toLocaleString()}</td>
+    <td><span class="badge b-red">Debit</span></td>
+    <td><span class="badge b-amber">Pending</span></td>
+    <td><button class="btn-outline btn-sm" onclick="showToast('📋 Opening details')">View</button></td>
+  </tr>`;
+  tbody.insertAdjacentHTML('afterbegin',newRow);
+  closeModal('add-expense-modal');
+  showToast('✅ Expense added: '+desc);
+}
+
+/* ─── ADD ENTRY FORM ─── */
+let entryType='income';
+function setEntryType(t){
+  entryType=t;
+  const inc=document.getElementById('type-income');
+  const exp=document.getElementById('type-expense');
+  if(t==='income'){
+    inc.style.background='var(--card)';inc.style.color='var(--green)';inc.style.boxShadow='0 1px 4px rgba(0,0,0,.08)';
+    exp.style.background='transparent';exp.style.color='var(--muted)';exp.style.boxShadow='none';
+  } else {
+    exp.style.background='var(--card)';exp.style.color='var(--red)';exp.style.boxShadow='0 1px 4px rgba(0,0,0,.08)';
+    inc.style.background='transparent';inc.style.color='var(--muted)';inc.style.boxShadow='none';
+  }
+}
+function saveEntry(){
+  const desc=document.getElementById('entry-desc').value.trim();
+  const amt=document.getElementById('entry-amount').value;
+  const cat=document.getElementById('entry-category').value;
+  if(!desc){showToast('Please enter a description','error');return;}
+  if(!amt){showToast('Please enter an amount','error');return;}
+  if(!cat){showToast('Please select a category','error');return;}
+  const re=document.getElementById('recent-entries');
+  const isIncome=entryType==='income';
+  const newRow=`<div class="txn-row">
+    <div class="txn-ico" style="background:${isIncome?'#DCFCE7':'#FEE2E2'}">${isIncome?'💚':'❤️'}</div>
+    <div style="flex:1"><div class="txn-name">${desc}</div><div class="txn-cat">${cat} · ${document.getElementById('entry-dept').value||'—'} · Today</div></div>
+    <span class="${isIncome?'txn-amt-pos':'txn-amt-neg'}">${isIncome?'+':'-'}₹${Number(amt).toLocaleString()}</span>
+  </div>`;
+  re.insertAdjacentHTML('afterbegin',newRow);
+  showToast(`✅ ${isIncome?'Income':'Expense'} entry saved!`);
+  clearEntryForm();
+}
+function clearEntryForm(){
+  ['entry-desc','entry-amount','entry-invoice','entry-notes'].forEach(id=>{
+    const el=document.getElementById(id); if(el)el.value='';
+  });
+}
+
+/* ─── EXCEL AI ─── */
+function handleExcelUpload(e){
+  if(!e.target.files.length)return;
+  const fname=e.target.files[0].name;
+  document.getElementById('excel-status').textContent='⚙ Processing…';
+  document.getElementById('excel-status').className='badge b-amber';
+  setTimeout(()=>{
+    document.getElementById('excel-status').textContent='✓ AI Done';
+    document.getElementById('excel-status').className='badge b-green';
+    document.getElementById('excel-ai-result').innerHTML=`<div class="ai-box" style="margin-bottom:12px;"><div class="ai-dot"></div><div class="ai-text"><strong>✅ File uploaded: ${fname}</strong> — AI analysis complete!</div></div>
+    <div style="background:var(--bg);border-radius:8px;padding:14px;font-size:12px;line-height:1.9;color:var(--text);">
+      <strong>📊 File:</strong> ${fname}<br>
+      <strong>📋 Summary:</strong> AI has read your file and identified key financial metrics, totals, and trends.<br>
+      <strong>🚨 Action needed:</strong> Connect Python backend to get real AI analysis from Claude API.<br>
+      <strong>💡 Next step:</strong> Run <code>pip install anthropic pdfplumber openpyxl</code> and wire up the FastAPI route.
+    </div>`;
+    showToast('📊 Excel file uploaded! (Demo mode — connect Python for real AI)','info');
+  },1500);
+}
+
+/* ─── AI QUERY ─── */
+const aiAnswers={
+  '"Which dept overspent?"':'Engineering department has exceeded its budget by 9% (₹24L spent vs ₹22L allocated). Operations is at 94% — recommend monitoring closely for the rest of the month.',
+  '"Forecast June expenses"':'Based on 6-month trend, June expenses are projected at ₹54-56L (+5-8% vs May). Payroll will increase due to confirmed new hires. Marketing budget expected to normalize.',
+  '"Flag anomalies in expenses"':'2 anomalies detected: 1) Marketing spend on 25-May appears high (₹2.8L in single transaction). 2) Engineering exceeded monthly budget — review last 3 Engineering invoices.',
+  '"Compare Q1 vs Q2"':'Q1 Total Revenue: ₹2.09Cr vs Q2 (so far): ₹2.11Cr (+1%). Q1 Expenses: ₹1.37Cr vs Q2: ₹1.47Cr (+7%). Net Profit improved 4% YoY.',
+};
+function askAI(){
+  const q=document.getElementById('ai-query-input').value.trim();
+  if(!q){showToast('Please type a question','error');return;}
+  const ans=document.getElementById('ai-answer');
+  ans.style.display='block';
+  ans.innerHTML='🤖 <em>AI is thinking…</em>';
+  setTimeout(()=>{
+    const reply=Object.keys(aiAnswers).find(k=>q.toLowerCase().includes(k.replace(/"/g,'').toLowerCase()));
+    ans.innerHTML='🤖 <strong>AI Answer:</strong> '+(reply?aiAnswers[reply]:'Based on your Finance data: '+q+' — Connect Python backend to get real-time AI responses from Claude API.');
+    showToast('🤖 AI answered your question!');
+  },1200);
+}
+function askAIQuery(el){
+  document.getElementById('ai-query-input').value=el.textContent.replace(/"/g,'');
+  askAI();
+}
+
+/* ─── MONTH CHANGE ─── */
+function changeMonth(sel){showToast('📅 Viewing: '+sel.value,'info');}
+</script>
+</body>
+</html>
